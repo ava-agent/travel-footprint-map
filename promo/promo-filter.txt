@@ -1,0 +1,9 @@
+[0:v]scale=1280:800,crop=1280:720,zoompan=z='min(zoom+0.0005,1.05)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=96:s=1280x720:fps=24,trim=duration=4,setpts=PTS-STARTPTS,format=yuv420p,drawtext=fontfile='C\:/Windows/Fonts/msyhbd.ttc':text='把去过的地方，变成下一站的答案':fontcolor=white:fontsize=38:x=54:y=h-104:box=1:boxcolor=0x05080BCC:boxborderw=16[intro];
+[1:v]trim=start=4:end=14,setpts=(PTS-STARTPTS)/2.5,scale=1280:800,crop=1280:720,fps=24,format=yuv420p,drawtext=fontfile='C\:/Windows/Fonts/msyhbd.ttc':text='真实地图 · 城市 / 区域粒度':fontcolor=white:fontsize=34:x=54:y=h-96:box=1:boxcolor=0x05080BCC:boxborderw=15[map];
+[2:v]trim=start=0:end=5,setpts=PTS-STARTPTS,scale=1280:720,fps=24,format=yuv420p,drawtext=fontfile='C\:/Windows/Fonts/msyhbd.ttc':text='从足迹，看见体验差异':fontcolor=white:fontsize=34:x=54:y=h-96:box=1:boxcolor=0x05080BCC:boxborderw=15[travel];
+[3:v]scale=1280:800,crop=1280:720,zoompan=z='min(zoom+0.00045,1.045)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=96:s=1280x720:fps=24,trim=duration=4,setpts=PTS-STARTPTS,format=yuv420p,drawtext=fontfile='C\:/Windows/Fonts/msyhbd.ttc':text='偏好即时重排 · Ark 决策简报':fontcolor=white:fontsize=34:x=54:y=h-96:box=1:boxcolor=0x05080BCC:boxborderw=15[workbench];
+[4:v]scale=1180:-2,pad=1280:720:50:(oh-ih)/2:color=0x0b1015,trim=duration=4,setpts=PTS-STARTPTS,fps=24,format=yuv420p,drawtext=fontfile='C\:/Windows/Fonts/msyhbd.ttc':text='脱敏边界，先于模型调用':fontcolor=white:fontsize=32:x=54:y=h-76:box=1:boxcolor=0x05080BCC:boxborderw=13[boundary];
+[intro][map]xfade=transition=fade:duration=0.45:offset=3.55[x1];
+[x1][travel]xfade=transition=fade:duration=0.45:offset=7.10[x2];
+[x2][workbench]xfade=transition=fade:duration=0.45:offset=11.65[x3];
+[x3][boundary]xfade=transition=fade:duration=0.45:offset=15.20[outv]

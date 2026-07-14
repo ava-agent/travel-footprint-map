@@ -1,0 +1,42 @@
+{
+  "name": "travel-footprint-map",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "deploy": "npm run build && npx wrangler pages deploy ./dist --project-name travel-footprint-public --branch main --commit-dirty=true --env-file .env.cloudflare",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "check:deadcode": "knip",
+    "capture:promo": "node scripts/capture-promo.mjs",
+    "verify:production": "node scripts/verify-production.mjs"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "1.1.4",
+    "autoprefixer": "^10.4.20",
+    "echarts": "^6.1.0",
+    "lucide-react": "^0.454.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "@typescript-eslint/eslint-plugin": "^8.63.0",
+    "@typescript-eslint/parser": "^8.63.0",
+    "@vitejs/plugin-react": "^6.0.3",
+    "eslint": "^8.56.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "knip": "^5.64.0",
+    "playwright": "^1.61.1",
+    "postcss": "^8.5",
+    "typescript": "^5",
+    "vite": "^8.1.3",
+    "vitest": "^4.1.9",
+    "wrangler": "^4.59.3"
+  }
+}

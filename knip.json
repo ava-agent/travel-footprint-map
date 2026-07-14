@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "functions/api/travel-advice.ts",
+    "ark-relay/api/travel-advice.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "functions/**/*.ts",
+    "ark-relay/**/*.ts",
+    "scripts/**/*.mjs"
+  ]
+}
