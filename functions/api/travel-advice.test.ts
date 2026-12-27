@@ -70,6 +70,44 @@ async function readFunctionPayload(response: Response) {
 afterEach(() => vi.restoreAllMocks())
 
 describe("travel advice Pages Function", () => {
+  it("rejects multiple choices, completed trips and private text before forwarding", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+    for (const candidates of [
+      [...validBody.candidates, ...validBody.candidates],
+      [{ ...validBody.candidates[0], status: "visited" }],
+      [{ ...validBody.candidates[0], id: "unknown-route" }],
+      [{ ...validBody.candidates[0], label: "任意输入" }],
+      [{ ...validBody.candidates[0], reasons: ["来自客户端的备忘"] }],
+      [{ ...validBody.candidates[0], label: "住在山西路12号" }],
+      [{ ...validBody.candidates[0], reasons: ["坐标 120.123,31.22"] }],
+    ]) {
+      const response = await onRequestPost(makeContext({ ...validBody, candidates }))
+      expect(response.status).toBe(400)
+    }
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it("enforces the byte limit even without a Content-Length header", async () => {
+    const context = makeContext({ ...validBody, question: "远".repeat(6000) })
+    context.request.headers.delete("Content-Length")
+    const response = await onRequestPost(context)
+    expect(response.status).toBe(413)
+  })
+
+  it("fails clearly without credentials or a same-origin client", async () => {
+    expect((await onRequestPost(makeContext(validBody, {}))).status).toBe(503)
+    const context = makeContext(validBody)
+    context.request.headers.set("Origin", "https://example.org")
+    expect((await onRequestPost(context)).status).toBe(403)
+    context.request.headers.set("Origin", new URL(context.request.url).origin)
+    context.request.headers.delete("X-Travel-Client")
+    expect((await onRequestPost(context)).status).toBe(400)
+  })
+
+  it("discards contact information in the upstream response", () => {
+    expect(__testing.parseAdviceOutput(JSON.stringify({ ...advice, tradeoffs: ["联系 name@example.com"] }))).toBeNull()
+  })
+
   it("rejects payloads containing private location fields", async () => {
     const response = await onRequestPost(makeContext({
       ...validBody,
@@ -96,10 +134,12 @@ describe("travel advice Pages Function", () => {
       "data: [DONE]",
     ].join("\n\n"), { status: 200, headers: { "Content-Type": "text/event-stream" } }))
 
+    const store = { get: vi.fn().mockResolvedValue(null), put: vi.fn().mockResolvedValue(undefined) }
     const response = await onRequestPost(makeContext({
       ...validBody,
+      candidates: [{ ...validBody.candidates[0], region: "任意区域", theme: "自定义字段" }],
       question: "成功测试：结构化输出",
-    }))
+    }, { ARK_AGENT_PLAN_API_KEY: "test-key", AI_STATE: store }))
     const result = await readFunctionPayload(response) as unknown as {
       advice: typeof advice
       meta: { model: string }
@@ -112,6 +152,10 @@ describe("travel advice Pages Function", () => {
       messages: Array<{ content: string }>
     }
     expect(upstreamRequest.messages[1]?.content).not.toContain("coordinates")
+    expect(upstreamRequest.messages[1]?.content).toContain("山西省")
+    expect(upstreamRequest.messages[1]?.content).not.toMatch(/任意区域|自定义字段/)
+    expect(store.get.mock.calls.some(([key]) => key.startsWith("advice-cache:"))).toBe(false)
+    expect(store.put.mock.calls.some(([key]) => key.startsWith("advice-cache:"))).toBe(false)
   })
 
   it("returns a labeled deterministic fallback when Ark output is invalid", async () => {
@@ -212,6 +256,19 @@ describe("travel advice Pages Function", () => {
     const apiKey = process.env.OPENCLAW_AGENT_PLAN_API_KEY
     expect(apiKey).toBeTruthy()
 
+    const upstreamFetch = globalThis.fetch
+    let upstreamStatus = "no HTTP response"
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (...args) => {
+      const response = await upstreamFetch(...args)
+      upstreamStatus = String(response.status)
+      if (!response.ok) {
+        const body = await response.clone().json().catch(() => null)
+        const code = body?.error?.code
+        if (typeof code === "string" && /^[a-z][a-z0-9_.-]{0,60}$/i.test(code)) upstreamStatus += " " + code
+      }
+      return response
+    })
+
     const response = await onRequestPost(makeContext({
       ...validBody,
       question: "真实回归：优先安静路线",
@@ -221,7 +278,7 @@ describe("travel advice Pages Function", () => {
     const result = await readFunctionPayload(response) as unknown as {
       ok: boolean
       advice?: typeof advice
-      meta?: { model: string; privacyBoundary: string; fallback?: boolean }
+      meta?: { model: string; privacyBoundary: string; fallback?: boolean; fallbackReason?: string }
     }
 
     expect(response.status).toBe(200)
@@ -232,6 +289,6 @@ describe("travel advice Pages Function", () => {
       model: "ark-code-latest",
       privacyBoundary: "sanitized-context-only",
     })
-    expect(result.meta?.fallback).not.toBe(true)
+    expect(result.meta?.fallback, "Ark " + upstreamStatus + ": " + result.meta?.fallbackReason).not.toBe(true)
   }, 135_000)
 })

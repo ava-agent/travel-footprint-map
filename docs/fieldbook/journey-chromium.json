@@ -1,0 +1,97 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "mapReadyMs": 472,
+      "routes": 6,
+      "stops": 18,
+      "coveragePixels": 8491,
+      "terrain": 77971,
+      "plain": 91600
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mapReadyMs": 365,
+      "routes": 6,
+      "stops": 18,
+      "coveragePixels": 8491,
+      "terrain": 16886,
+      "plain": 23406
+    },
+    {
+      "width": 320,
+      "height": 700,
+      "mapReadyMs": 547,
+      "routes": 6,
+      "stops": 18,
+      "coveragePixels": 8491,
+      "terrain": 12521,
+      "plain": 18619
+    }
+  ],
+  "audits": [
+    {
+      "width": 1440,
+      "label": "home",
+      "passes": 35,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "label": "route atlas",
+      "passes": 35,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "label": "route",
+      "passes": 29,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "label": "delta-filter",
+      "passes": 35,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "label": "saved",
+      "passes": 25,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "home",
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "route atlas",
+      "passes": 36,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "route",
+      "passes": 29,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "delta-filter",
+      "passes": 34,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "label": "saved",
+      "passes": 26,
+      "violations": []
+    }
+  ],
+  "errors": []
+}

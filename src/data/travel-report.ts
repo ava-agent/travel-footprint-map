@@ -11,6 +11,7 @@ export type RouteSummary = {
 }
 
 export type TravelCard = {
+  routeId?: string
   meta: string
   tag: string
   title: string
@@ -18,6 +19,7 @@ export type TravelCard = {
 }
 
 type DomesticCandidate = {
+  routeId?: string
   duration: string
   difficulty: number
   freshness: number
@@ -28,13 +30,12 @@ type DomesticCandidate = {
 
 type GlobalType = {
   title: string
-  count: number
   accent: string
   description: string
   items: RouteSummary[]
 }
 
-type FootprintPoint = {
+export type FootprintPoint = {
   name: string
   region: string
   color: string
@@ -42,27 +43,11 @@ type FootprintPoint = {
   value: [number, number, number]
 }
 
-export const privacyNotes = [
-  "仅展示公开可分享内容",
-  "地理位置为城市/区域粒度",
-  "来源证据与私密备注已移除",
-  "不含任何密钥或内部信息",
-]
-
-export const kpis = [
-  { value: "90", label: "已记录足迹点" },
-  { value: "7", label: "已覆盖区域组" },
-  { value: "14", label: "国内候选节选" },
-  { value: "14", label: "周边国家节选" },
-  { value: "6", label: "全球类型池" },
-  { value: "25", label: "长三角进阶玩法池" },
-]
-
 export const regions: Region[] = [
   {
     name: "华北/山东/中原",
     count: 11,
-    color: "#e8b465",
+    color: "#dc7916",
     cities: [
       "北京",
       "天津",
@@ -80,7 +65,7 @@ export const regions: Region[] = [
   {
     name: "长三角生活圈",
     count: 15,
-    color: "#4fd1c5",
+    color: "#008577",
     cities: [
       "上海",
       "苏州",
@@ -102,7 +87,7 @@ export const regions: Region[] = [
   {
     name: "华中/闽粤港澳",
     count: 19,
-    color: "#72b7ff",
+    color: "#2379c3",
     cities: [
       "武汉",
       "长沙",
@@ -128,7 +113,7 @@ export const regions: Region[] = [
   {
     name: "桂黔鄂渝/三峡",
     count: 12,
-    color: "#b58bff",
+    color: "#9061bd",
     cities: [
       "恩施",
       "宜昌/三峡大坝",
@@ -147,7 +132,7 @@ export const regions: Region[] = [
   {
     name: "西南/滇西",
     count: 9,
-    color: "#7bd88f",
+    color: "#51873c",
     cities: [
       "成都",
       "乐山",
@@ -163,7 +148,7 @@ export const regions: Region[] = [
   {
     name: "西北/青藏/新疆",
     count: 13,
-    color: "#ff8d72",
+    color: "#db5548",
     cities: [
       "兰州",
       "银川",
@@ -183,7 +168,7 @@ export const regions: Region[] = [
   {
     name: "东北/草原火山",
     count: 11,
-    color: "#d9ec6f",
+    color: "#be4e89",
     cities: [
       "哈尔滨",
       "鸡西",
@@ -328,6 +313,7 @@ export const domesticCandidates: DomesticCandidate[] = [
     difficulty: 2,
     freshness: 5,
     tag: "陕北榆林",
+    routeId: "yulin-heritage",
     title: "陕北榆林 · 波浪谷+统万城+石峁",
     places: "靖边波浪谷 · 统万城遗址 · 镇北台 · 石峁遗址",
   },
@@ -344,6 +330,7 @@ export const domesticCandidates: DomesticCandidate[] = [
     difficulty: 3,
     freshness: 5,
     tag: "景迈翁丁",
+    routeId: "jingmai-wengding",
     title: "滇西南茶寨 · 景迈山+翁丁+西盟",
     places: "景迈山古茶林 · 翁丁佤寨 · 西盟勐梭龙潭 · 孟连宣抚司",
   },
@@ -360,8 +347,9 @@ export const domesticCandidates: DomesticCandidate[] = [
     difficulty: 4,
     freshness: 5,
     tag: "川西深线",
-    title: "川西第八美 · 甘孜深线",
-    places: "措普沟 · 墨石公园 · 党岭葫芦海 · 格聂之眼",
+    routeId: "western-sichuan",
+    title: "甘孜 · 理塘与巴塘",
+    places: "理塘古城 · 格聂开放区域 · 巴塘措普沟，留出转场时间",
   },
   {
     duration: "6-7天",
@@ -424,103 +412,122 @@ export const domesticCandidates: DomesticCandidate[] = [
     difficulty: 5,
     freshness: 5,
     tag: "沙漠戈壁",
-    title: "西部沙漠戈壁 · 分段越野",
-    places: "巴丹吉林沙漠 · 大海道无人区雅丹 · 达里雅布依",
+    title: "西部沙漠戈壁 · 分段观景",
+    places: "巴丹吉林沙漠与大海道雅丹分开规划，仅考虑开放游览区域",
   },
   {
     duration: "4-5天",
     difficulty: 1,
     freshness: 4,
     tag: "山西古建",
+    routeId: "shanxi-architecture",
     title: "山西古建 · 黑神话线",
-    places: "佛光寺 · 南禅寺唐构 · 永乐宫壁画 · 隰县小西天 · 碛口李家山",
+    places: "以佛光寺和南禅寺为主，永乐宫壁画、隰县小西天另列晋南备选",
   },
 ]
 
-export const deltaActivities: TravelCard[] = [
+export type DeltaActivity = TravelCard & {
+  slot: "晚间" | "半日" | "一日以上"
+  indoor: boolean
+  reference: { label: string; href: string }
+}
+
+export const deltaActivities: DeltaActivity[] = [
   {
     meta: "上海进阶夜间 · 工作日傍晚 1.5-2.5h",
     tag: "工业遗存 / 滨江 / 低预算",
     title: "杨浦滨江工业遗存夜走",
-    description:
-      "不是只去江边拍照，而是按工业遗存线读上海近代工业：船厂、毛麻仓库、电厂烟囱、雨水花园和栈桥连成一条夜走线。",
+    slot: "晚间", indoor: false,
+    description: "从毛麻仓库外看旧厂房，再沿开放步道散步。只走一段滨江，天黑前确认出口和回程站。",
+    reference: { label: "杨浦区政府 · 毛麻仓库", href: "https://www.shyp.gov.cn/shypq/myyp/20250307/475622.html" },
   },
   {
     meta: "上海进阶夜间 · 工作日晚场或周末下午",
     tag: "当代戏剧 / 开放日 / 演后谈",
     title: "YOUNG 剧场开放日/当代戏剧支线",
-    description:
-      "适合避开热门音乐剧，把注意力放到新文本、跨界、开放日和艺术教育活动上；比传统大剧场更容易遇到年轻创作者。",
+    slot: "晚间", indoor: true,
+    description: "先看当周节目单，再选小剧场或演后谈。把晚饭放在剧场附近，开放日须另查公告。",
+    reference: { label: "上海市政府 · 剧场往期活动", href: "https://www.shanghai.gov.cn/nw4411/20260113/0f34e2a6f4fb49dda4f73270732b847a.html" },
   },
   {
     meta: "上海进阶夜间 · 工作日晚场 90-150min",
     tag: "当代舞 / 实验剧场 / 演后谈",
     title: "上海国际舞蹈中心实验剧场",
-    description:
-      "如果普通话剧和音乐剧已经看腻，这里更适合刷当代舞、实验剧场和演后谈；适合一个人下班后快速进入另一种节奏。",
+    slot: "晚间", indoor: true,
+    description: "优先选实验剧场的一场当代舞，核对演出时长和散场交通。演后谈以当场安排为准。",
+    reference: { label: "上海市政府 · 舞蹈中心", href: "https://www.shanghai.gov.cn/nw17239/20251216/e4a474ad6493415bba2e4fdf656e93b5.html" },
   },
   {
     meta: "上海进阶夜间 · 19:00 后或雨后傍晚",
     tag: "建筑细读 / 文学故居 / 小剧场",
     title: "衡复建筑二刷：不挤武康大楼",
-    description:
-      "避开武康大楼拍照点，把重点换成巴金故居外观、柯灵故居开放时段、徐汇艺术馆、上海话剧艺术中心和沿线小马路。",
+    slot: "晚间", indoor: false,
+    description: "先看武康路巴金故居外观，沿小马路到安福路。想入馆就改在白天，并核实开放时段。",
+    reference: { label: "上海市政府 · 巴金故居", href: "https://www.shanghai.gov.cn/nw4411/20251015/ad7440eec94e43baa4fc849759dffb68.html?siteId=1" },
   },
   {
     meta: "苏州深挖 · 周末下午或夜场",
     tag: "昆曲 / 评弹 / 背街",
     title: "中张家巷：昆曲/评弹不是游客表演",
-    description:
-      "不要只走平江路主街，真正的重点是中张家巷里的昆曲博物馆、评弹博物馆和书场，把演出当作主菜而不是路过打卡。",
+    slot: "半日", indoor: true,
+    description: "从平江路拐入中张家巷，先看昆曲或评弹展陈，再按演出排期选一场书场。不要预设一定有演出。",
+    reference: { label: "苏州市侨联 · 戏曲博物馆", href: "https://szql.suzhou.gov.cn/szsql/jsshqwhjljd/202301/4c49c87c776c4de799e9d1bdb24dcbd0.shtml" },
   },
   {
     meta: "苏州深挖 · 工作日晚饭前后或周末半日",
     tag: "古塔 / 背街 / 小吃",
     title: "双塔-定慧寺巷-凤凰街的古城南线",
-    description:
-      "这条线比平江主街轻，适合反复走：双塔遗址、定慧寺巷、凤凰街和十全街能串出苏州古城的生活面。",
+    slot: "半日", indoor: false,
+    description: "从双塔遗址走到定慧寺巷，在凤凰街吃饭。只有两小时就停在这里，不再赶往十全街。",
+    reference: { label: "苏州地方志 · 定慧寺巷", href: "https://dfzb.suzhou.gov.cn/dfzb/szdq/202012/69ab70b5cd3b49adb61973b4329d63ed.shtml" },
   },
   {
     meta: "苏州深挖 · 周末半日",
     tag: "唐寅 / 年画 / 手工艺",
     title: "桃花坞唐寅故居文化区 + 年画线",
-    description:
-      "比单纯园林更有苏州手工艺纵深：唐寅故居文化区、桃花坞美术馆、木版年画和老城手工艺可以连在一起看。",
+    slot: "半日", indoor: false,
+    description: "以唐寅故居遗址为起点，沿桃花坞找年画与版刻。手作课程需查活动日期，未预约可改逛街巷。",
+    reference: { label: "苏州园林局 · 唐寅故居遗址", href: "https://ylj.suzhou.gov.cn/szsylj/ylml/201902/66a60116dfdb420fbbd3e912e6946c90.shtml" },
   },
   {
     meta: "苏州深挖 · 周末上午半日",
     tag: "考古 / 史前文明 / 雨天备选",
     title: "草鞋山考古遗址：史前江南而非园林江南",
-    description:
-      "如果园林古镇已审美疲劳，草鞋山把时间尺度拉到 6000 年前，适合补江南文明起源这一层。",
+    slot: "半日", indoor: true,
+    description: "从展陈了解太湖流域的稻作史，再看开放的遗址区。雨天优先室内部分，先确认场馆开放情况。",
+    reference: { label: "苏州市水务局 · 草鞋山", href: "https://water.suzhou.gov.cn/slj/szgyyq/202512/8d9d8dc47c0f439a86399a57ec675687.shtml" },
   },
   {
     meta: "长三角周末进阶 · 晴天一日，春秋最佳",
     tag: "骑行 / 海岛 / 日出日落",
     title: "横沙岛骑行：上海边缘感",
-    description:
-      "不再去东平森林公园这种常规点，横沙岛更像上海的边缘地带：江口、堤岸、农田、风和空旷感是主体验。",
+    slot: "一日以上", indoor: false,
+    description: "先查轮渡和返程末班，再决定骑行距离。沿岛内开放道路选一段田野或堤岸，到折返点就原路返回。",
+    reference: { label: "上海市政府 · 横沙岛", href: "https://www.shanghai.gov.cn/lygsh/20230320/f58a3f5baf7e4c189b6da8265e6838c0.html" },
   },
   {
     meta: "长三角周末进阶 · 一日或轻两日",
     tag: "古镇 / 江海口 / 低密度",
     title: "太仓沙溪 + 浏河：不挤周庄乌镇",
-    description:
-      "如果周庄、乌镇、同里都去过，太仓可以改看沙溪的三里古街和浏河的江海口气质，人少、消费轻。",
+    slot: "一日以上", indoor: false,
+    description: "上午沿沙溪古镇的老街和河岸散步，下午视交通再去浏河。公共交通不顺时只留沙溪一站。",
+    reference: { label: "太仓市政府 · 沙溪古镇", href: "https://www.taicang.gov.cn/taicang/yztc/202002/d3ac52be71b64ceb83bc9cd0d31774fa.shtml" },
   },
   {
     meta: "长三角周末进阶 · 一日",
     tag: "古镇 / 湖区 / 轻骑行",
     title: "昆山千灯/锦溪/淀山湖慢线",
-    description:
-      "避开周庄主游客流，把千灯、锦溪、淀山湖作为低强度慢线；适合已经刷过经典水乡后做补课。",
+    slot: "一日以上", indoor: false,
+    description: "千灯或锦溪二选一，午后再到淀山湖边散步。留出镇与湖之间的接驳时间，天晚就少走一段。",
+    reference: { label: "昆山市政府 · 淀山湖镇", href: "https://www.ks.gov.cn/kss/dshz/common_tt.shtml" },
   },
   {
     meta: "长三角周末进阶 · 一日",
     tag: "低山 / 城市山水 / 人文",
     title: "常熟虞山：城墙、书院和山前生活",
-    description:
-      "不是只去尚湖，虞山的城墙、兴福、剑门、山前坊更适合做“山在城中”的一日微度假。",
+    slot: "一日以上", indoor: false,
+    description: "从虞山城墙看山城交界，再沿山前街巷慢走。下午选书院或兴福一处，按开放时间调整。",
+    reference: { label: "常熟市政府 · 虞山城墙", href: "https://www.changshu.gov.cn/zgcs/clcs/202310/9aaf53bddac44a3dab9953e93405070d.shtml" },
   },
 ]
 
@@ -539,6 +546,7 @@ export const neighborCountries: TravelCard[] = [
   {
     meta: "乌兹别克斯坦 · 8-12天 · P1",
     tag: "中亚",
+    routeId: "uzbekistan-silk-road",
     title: "撒马尔罕 · 布哈拉 · 希瓦",
     description: "丝路古城密度极高，交通组织比帕米尔轻，很适合作为中亚第一站。",
   },
@@ -551,6 +559,7 @@ export const neighborCountries: TravelCard[] = [
   {
     meta: "韩国 · 4-6天 · P1",
     tag: "东北亚",
+    routeId: "jeju-olle",
     title: "济州火山岛 · Olle 步道",
     description: "短假能拿到火山地貌、海岸徒步和韩国饮食，执行门槛低。",
   },
@@ -576,13 +585,13 @@ export const neighborCountries: TravelCard[] = [
     meta: "马来西亚 · 7-10天 · P1",
     tag: "海岛雨林",
     title: "沙捞越 · 古晋 · 穆鲁洞穴",
-    description: "国内没有的热带雨林、巨型洞穴、长鼻猴和原住民文化，识别度很高。",
+    description: "从古晋出发，分段安排雨林、洞穴和当地文化体验，先核对前往穆鲁的交通。",
   },
   {
     meta: "印度尼西亚 · 7-11天 · P1",
     tag: "海岛雨林",
     title: "弗洛勒斯 · 科莫多 · 帕达尔岛",
-    description: "火山岛、海上国家公园、巨蜥和珊瑚海，与国内任何路线都不重叠。",
+    description: "以火山岛、海上国家公园和珊瑚海为主，预留一天应对船期调整。",
   },
   {
     meta: "吉尔吉斯斯坦 · 8-12天 · P1",
@@ -594,7 +603,7 @@ export const neighborCountries: TravelCard[] = [
     meta: "印度尼西亚 · 7-10天 · P1",
     tag: "海岛雨林",
     title: "爪哇火山 · 婆罗浮屠 · 伊真布罗莫",
-    description: "火山日出、古文明和地热景观，第一次印尼深度游最稳。",
+    description: "以婆罗浮屠为文化主线，火山观景取决于当时的开放范围，另备城市行程。",
   },
   {
     meta: "马来西亚 · 6-9天 · P1",
@@ -625,7 +634,6 @@ export const neighborCountries: TravelCard[] = [
 export const globalTypes: GlobalType[] = [
   {
     title: "自然地貌 / 公路荒野",
-    count: 19,
     accent: "#ff8d72",
     description:
       "冰川、峡谷、沙漠、火山、高原、峡湾、高纬荒野和长距离自然公路；城市、古城、海岛度假和动物 safari 不作为核心。",
@@ -638,7 +646,6 @@ export const globalTypes: GlobalType[] = [
   },
   {
     title: "雪山徒步 / 高海拔步道",
-    count: 20,
     accent: "#4fd1c5",
     description:
       "3 天以上，以雪山、冰川、高山垭口、高纬荒野和多日徒步为核心；不含技术攀登和普通低海拔观光步道。",
@@ -651,7 +658,6 @@ export const globalTypes: GlobalType[] = [
   },
   {
     title: "文化遗产 / 古文明",
-    count: 20,
     accent: "#e8b465",
     description:
       "古文明遗址、考古城市、宗教建筑群和历史老城；不混入自然公路、潜水、safari 或现代城市购物。",
@@ -664,7 +670,6 @@ export const globalTypes: GlobalType[] = [
   },
   {
     title: "野生动物 / 生态观察",
-    count: 20,
     accent: "#7bd88f",
     description:
       "国家公园、保护区、湿地、雨林、safari、观鸟和野生动物观察；排除动物表演、触摸、骑乘和用饵项目。",
@@ -677,7 +682,6 @@ export const globalTypes: GlobalType[] = [
   },
   {
     title: "海岛潜水 / 雨林海岸",
-    count: 19,
     accent: "#72b7ff",
     description:
       "海岛、珊瑚礁、潜水、浮潜、海洋保护区、红树林和雨林海岸；海洋生物作为潜水生态体验，不按 safari 逻辑归类。",
@@ -690,7 +694,6 @@ export const globalTypes: GlobalType[] = [
   },
   {
     title: "现代城市 / 建筑艺术",
-    count: 20,
     accent: "#b58bff",
     description:
       "现代/当代城市文化、建筑、设计、艺术馆、音乐现场和餐饮；历史古城和宗教遗产另归文化遗产。",

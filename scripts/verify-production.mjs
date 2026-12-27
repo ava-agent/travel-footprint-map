@@ -19,6 +19,8 @@ async function verifyViewport(browser, viewport) {
   })
   const page = await context.newPage()
   const errors = []
+  const videos = []
+  page.on("request", request => { if (/\.(mp4|webm)$/.test(request.url())) videos.push(request.url()) })
 
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(`console: ${message.text()}`)
@@ -71,6 +73,7 @@ async function verifyViewport(browser, viewport) {
 
   let aiResult = null
   if (process.env.VERIFY_AI === "1" && viewport.name === "desktop") {
+    assert(await page.getByLabel("补充限制").count(), "当前构建未启用在线简报。请检查 VITE_ONLINE_ADVICE。")
     const validationId = new Date().toISOString()
     await page.getByLabel("补充限制").fill(`生产验收 ${validationId}，不自驾，4 天`)
     await page.getByRole("button", { name: "生成简报" }).click()
@@ -90,13 +93,19 @@ async function verifyViewport(browser, viewport) {
       title: (await brief.locator("h3").textContent())?.trim(),
       fallback: await brief.locator(".ai-fallback-note").count() > 0,
     }
+    assert(!aiResult.fallback, "AI 返回规则回退，不能算作真实模型成功。")
   }
 
   const firstTab = page.getByRole("tab", { name: "国内深度" })
   await firstTab.focus()
   await firstTab.press("End")
-  assert(await page.getByRole("tab", { name: "短途补给" }).getAttribute("aria-selected") === "true", "证据标签键盘切换失败")
+  const lastTab = page.getByRole("tab").last()
+  assert(await lastTab.evaluate(tab => document.activeElement === tab &&
+    tab.getAttribute("aria-selected") === "true" &&
+    document.getElementById(tab.getAttribute("aria-controls"))?.getAttribute("aria-labelledby") === tab.id),
+    "目的地标签的焦点、选中状态与内容不同步")
 
+  assert(videos.length === 0, "打开播放器前不应请求视频")
   await page.getByRole("button", { name: "播放 20 秒速览" }).click()
   const video = page.locator("[data-testid='promo-dialog'] video")
   await video.waitFor({ state: "visible" })
@@ -104,6 +113,39 @@ async function verifyViewport(browser, viewport) {
     const element = document.querySelector("[data-testid='promo-dialog'] video")
     return element instanceof HTMLVideoElement && element.readyState >= 1
   })
+  const film = await video.evaluate(async el => {
+    el.textTracks[0].mode = "hidden"
+    await el.play()
+    return { duration: el.duration, width: el.videoWidth, height: el.videoHeight }
+  })
+  assert(Math.abs(film.duration - 20) < .1 && film.width === 1440 && film.height === 900, "演示元数据异常")
+  await page.waitForFunction(() => {
+    const el = document.querySelector("video")
+    return el.currentTime > .25 && el.textTracks[0].cues?.length === 7
+  })
+  const frames = await video.evaluate(async el => {
+    el.pause()
+    const surface = document.createElement("canvas")
+    surface.width = 96
+    surface.height = 60
+    const ctx = surface.getContext("2d", { willReadFrequently: true })
+    const read = async time => {
+      await new Promise(resolve => {
+        el.addEventListener("seeked", resolve, { once: true })
+        el.currentTime = time
+      })
+      ctx.drawImage(el, 0, 0, 96, 60)
+      return Array.from(ctx.getImageData(0, 0, 96, 60).data.filter((_,i) => i % 4 === 0))
+    }
+    const start = await read(1)
+    const end = await read(18)
+    return { colors: new Set(end).size, changed: start.filter((n, i) => Math.abs(n - end[i]) > 24).length,
+      timestamp: el.currentTime, seekable: el.seekable.length ? el.seekable.end(0) : 0 }
+  })
+  assert(frames.colors > 50 && frames.changed > 1000 && Math.abs(frames.timestamp - 18) < .1,
+    "首尾视频帧未正确渲染 " + JSON.stringify(frames))
+  await page.locator("#tour-caption").filter({ hasText: "把五天日程，装进一张明信片" }).waitFor()
+  await page.screenshot({path: outputDir + "/" + viewport.name + "-film.png"})
   await page.keyboard.press("Escape")
 
   assert(await page.locator("[data-testid='data-boundary-diagram']").count(), "缺少数据边界图")
@@ -121,6 +163,7 @@ async function verifyViewport(browser, viewport) {
     viewport: `${viewport.width}x${viewport.height}`,
     map: `${canvasEvidence.width}x${canvasEvidence.height}`,
     firstCandidate: firstName,
+    film, frames,
     ai: aiResult,
   }
 }

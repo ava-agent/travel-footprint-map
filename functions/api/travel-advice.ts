@@ -1,3 +1,6 @@
+import { containsSensitiveText, createFallbackAdvice, reasonLabels } from "../../src/lib/advice-boundary"
+import { workbenchCandidates } from "../../src/data/destinations"
+
 const ARK_ENDPOINT = "https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions"
 const ARK_MODEL = "ark-code-latest"
 const MAX_BODY_BYTES = 16_000
@@ -116,11 +119,6 @@ const stringList = (value: unknown, maxItems: number, maxLength: number) =>
       .slice(0, maxItems)
     : []
 
-const containsSensitiveText = (value: string) =>
-  /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(value) ||
-  /(?:^|\D)1[3-9]\d{9}(?:\D|$)/.test(value) ||
-  /(?:^|\D)(?:1[678]\d|[1-8]?\d(?:\.\d+)?)\s*[,，]\s*(?:[1-8]?\d|1[0-7]\d)(?:\.\d+)?(?:\D|$)/.test(value)
-
 function containsSensitiveKey(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(containsSensitiveKey)
   if (!isRecord(value)) return false
@@ -134,6 +132,7 @@ function containsSensitiveKey(value: unknown): boolean {
 function parseCandidate(value: unknown): CandidateInput | null {
   if (!isRecord(value)) return null
   const status = value.status
+  if (status !== "want" && status !== "later") return null
   const score = numberValue(value.score, 0, 100)
   const candidate: CandidateInput = {
     id: stringValue(value.id, 80),
@@ -142,14 +141,28 @@ function parseCandidate(value: unknown): CandidateInput | null {
     duration: stringValue(value.duration, 40),
     theme: stringValue(value.theme, 60),
     summary: stringValue(value.summary, 240),
-    status: status === "visited" || status === "want" || status === "later" ? status : "later",
+    status,
     score: score ?? -1,
     reasons: stringList(value.reasons, 4, 60),
     references: stringList(value.references, 4, 100),
   }
 
   if (!candidate.id || !candidate.label || !candidate.region || candidate.score < 0) return null
-  return candidate
+  const fields = [candidate.id, candidate.label, candidate.region, candidate.duration, candidate.theme,
+    candidate.summary, ...candidate.reasons, ...candidate.references]
+  if (fields.some(containsSensitiveText)) return null
+  // Older clients may send obsolete text. Only catalog values may reach the model.
+  const source = workbenchCandidates.find(entry => entry.id === candidate.id)
+  if (!source || candidate.label !== source.label) return null
+  const reasons = candidate.reasons.map(reason =>
+    Object.prototype.hasOwnProperty.call(reasonLabels, reason) ? reasonLabels[reason] : reason,
+  )
+  if (reasons.some(reason => !Object.values(reasonLabels).includes(reason))) return null
+  return {
+    id: source.id, label: source.label, region: source.region, theme: source.theme,
+    duration: source.duration, summary: source.summary, references: source.references,
+    status, score: candidate.score, reasons,
+  }
 }
 
 function parseAdviceInput(value: unknown): AdviceInput | null {
@@ -163,8 +176,8 @@ function parseAdviceInput(value: unknown): AdviceInput | null {
   const visitedCities = numberValue(value.footprintSummary.visitedCities, 0, 10_000)
   const visitedRegions = numberValue(value.footprintSummary.visitedRegions, 0, 1_000)
   const wantedDestinations = numberValue(value.footprintSummary.wantedDestinations, 0, 1_000)
-  const candidates = Array.isArray(value.candidates)
-    ? value.candidates.slice(0, 3).map(parseCandidate).filter((item): item is CandidateInput => Boolean(item))
+  const candidates = Array.isArray(value.candidates) && value.candidates.length === 1
+    ? value.candidates.map(parseCandidate).filter((item): item is CandidateInput => Boolean(item))
     : []
 
   if (
@@ -174,6 +187,7 @@ function parseAdviceInput(value: unknown): AdviceInput | null {
     candidates.length === 0
   ) return null
 
+  if (value.question !== undefined && (typeof value.question !== "string" || value.question.length > 240)) return null
   const question = stringValue(value.question, 240)
   if (question && containsSensitiveText(question)) return null
   return {
@@ -217,40 +231,9 @@ function parseAdviceOutput(content: string): AdviceOutput | null {
     output.routeOutline.length < 2 || output.tradeoffs.length < 1 || output.checklist.length < 2
   ) return null
 
+  if ([output.title, output.recommendation, ...output.whyNow, ...output.routeOutline,
+    ...output.tradeoffs, ...output.checklist].some(containsSensitiveText)) return null
   return output
-}
-
-function createFallbackAdvice(input: AdviceInput): AdviceOutput {
-  const candidate = input.candidates[0]
-  const reasons = candidate.reasons.slice(0, 2)
-  while (reasons.length < 2) {
-    reasons.push(reasons.length === 0
-      ? `当前推荐分 ${candidate.score} / 100`
-      : `${candidate.duration}与当前假期偏好匹配`)
-  }
-
-  return {
-    title: `先看${candidate.label}`.slice(0, 80),
-    recommendation: [
-      `确定性排序仍将${candidate.label}列为首选。`,
-      `先按${candidate.duration}规划${candidate.theme}核心体验，并在出发前核验实时信息。`,
-    ].join(""),
-    confidence: "medium",
-    whyNow: reasons,
-    routeOutline: [
-      `${candidate.duration}内优先安排${candidate.theme}核心体验`,
-      "保留返程缓冲，避免跨城与换乘过密",
-    ],
-    tradeoffs: [
-      input.filters.budgetPressure >= 60
-        ? "预算收紧时需控制住宿与跨城成本"
-        : "体验密度与交通余量需要平衡",
-    ],
-    checklist: [
-      "核验公开交通时刻与换乘安排",
-      "核验场馆开放时间与预约要求",
-    ],
-  }
 }
 
 function createFallbackResult(
@@ -300,12 +283,13 @@ const edgeCacheRequest = (key: string) =>
   new Request(`https://travel-footprint-cache.internal/${encodeURIComponent(key)}`)
 
 async function readCachedAdvice(context: RequestContext, input: AdviceInput) {
+  if (input.question) return null
   const key = `advice-cache:v1:${await hashText(JSON.stringify(input))}`
   let cached: string | null | undefined
   try {
     cached = context.env.AI_STATE
       ? await context.env.AI_STATE.get(key)
-      : await getEdgeCache()?.match(edgeCacheRequest(key)).then((response) => response.text())
+      : await getEdgeCache()?.match(edgeCacheRequest(key)).then((response) => response?.text())
   } catch {
     cached = null
   }
@@ -318,7 +302,7 @@ async function readCachedAdvice(context: RequestContext, input: AdviceInput) {
     const serializedAdvice = record.advice === undefined ? "" : JSON.stringify(record.advice)
     const advice = parseAdviceOutput(serializedAdvice)
     const generatedAt = stringValue(record.generatedAt, 40)
-    return advice && generatedAt ? { advice, generatedAt } : null
+    return advice && Number.isFinite(Date.parse(generatedAt)) ? { advice, generatedAt } : null
   } catch {
     return null
   }
@@ -330,6 +314,7 @@ async function writeCachedAdvice(
   advice: AdviceOutput,
   generatedAt: string,
 ) {
+  if (input.question) return
   const key = `advice-cache:v1:${await hashText(JSON.stringify(input))}`
   const value = JSON.stringify({ advice, generatedAt })
   if (localAdviceCache.size >= 100) {
@@ -369,7 +354,7 @@ async function checkRateLimit(context: RequestContext, secret: string) {
   try {
     cachedCount = context.env.AI_STATE
       ? await context.env.AI_STATE.get(key)
-      : await cache?.match(edgeCacheRequest(key)).then((response) => response.text())
+      : await cache?.match(edgeCacheRequest(key)).then((response) => response?.text())
   } catch {
     cachedCount = null
   }
@@ -460,6 +445,7 @@ function streamArkAdvice(
   timeout: ReturnType<typeof setTimeout>,
 ) {
   const encoder = new TextEncoder()
+  let cancelled = false
   const body = new ReadableStream<Uint8Array>({
     async start(output) {
       const reader = upstream.body?.getReader()
@@ -483,6 +469,7 @@ function streamArkAdvice(
       try {
         for (;;) {
           const { done, value } = await reader.read()
+          if (cancelled) return
           receivedChunks += done ? 0 : 1
           buffer += decoder.decode(value, { stream: !done })
           const lines = buffer.split(/\r?\n/)
@@ -536,6 +523,7 @@ function streamArkAdvice(
         )))
         output.close()
       } catch (error) {
+        if (cancelled) return
         const timedOut = error instanceof Error && error.name === "AbortError"
         output.enqueue(encoder.encode(sseEvent(
           "result",
@@ -551,6 +539,7 @@ function streamArkAdvice(
       }
     },
     cancel() {
+      cancelled = true
       clearTimeout(timeout)
       abortController.abort()
     },
@@ -585,10 +574,25 @@ async function handlePost(context: RequestContext): Promise<Response> {
     return errorResponse(503, "ai_not_configured", "AI 服务尚未完成配置。")
   }
 
-  const bodyText = await context.request.text()
-  if (new TextEncoder().encode(bodyText).byteLength > MAX_BODY_BYTES) {
+  if (Number(context.request.headers.get("Content-Length")) > MAX_BODY_BYTES) {
     return errorResponse(413, "request_too_large", "请求内容过长。")
   }
+  const reader = context.request.body?.getReader()
+  if (!reader) return errorResponse(400, "invalid_json", "请求 JSON 无法解析。")
+  const decoder = new TextDecoder()
+  let size = 0
+  let bodyText = ""
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => undefined)
+      return errorResponse(413, "request_too_large", "请求内容过长。")
+    }
+    bodyText += decoder.decode(value, { stream: true })
+  }
+  bodyText += decoder.decode()
 
   let rawInput: unknown
   try {

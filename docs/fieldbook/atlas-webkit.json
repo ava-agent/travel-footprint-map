@@ -1,0 +1,92 @@
+{
+  "url": "http://127.0.0.1:8798/",
+  "engine": "webkit",
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "counts": [
+        11,
+        15,
+        19,
+        12,
+        9,
+        13,
+        11
+      ],
+      "visible": 101472,
+      "zoomed": 199587,
+      "requests": 0,
+      "errors": []
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "counts": [
+        11,
+        15,
+        19,
+        12,
+        9,
+        13,
+        11
+      ],
+      "visible": 60827,
+      "zoomed": 127578,
+      "requests": 0,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "counts": [
+        11,
+        15,
+        19,
+        12,
+        9,
+        13,
+        11
+      ],
+      "visible": 66883,
+      "zoomed": 140580,
+      "requests": 0,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "counts": [
+        11,
+        15,
+        19,
+        12,
+        9,
+        13,
+        11
+      ],
+      "visible": 113602,
+      "zoomed": 226996,
+      "requests": 0,
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 700,
+      "counts": [
+        11,
+        15,
+        19,
+        12,
+        9,
+        13,
+        11
+      ],
+      "visible": 23476,
+      "zoomed": 43567,
+      "requests": 0,
+      "errors": []
+    }
+  ],
+  "recovery": true
+}

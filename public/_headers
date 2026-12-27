@@ -9,5 +9,8 @@
 /china.json
   Cache-Control: public, max-age=86400
 
+/atlas-worker.js
+  Cache-Control: no-cache
+
 /media/*
   Cache-Control: public, max-age=604800

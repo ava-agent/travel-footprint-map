@@ -18,6 +18,7 @@ export interface DestinationCandidate {
   id: string
   label: string
   region: string
+  coverageGroup?: string
   status: DestinationStatus
   scores: {
     freshness: number
@@ -38,6 +39,7 @@ export interface WorkbenchFilters {
 
 export interface RankedDestination extends DestinationCandidate {
   totalScore: number
+  revisitAdjustment?: number
   reasons: string[]
 }
 
@@ -46,7 +48,7 @@ export interface SanitizedExport {
   privacyBoundary: string
   preferences: WorkbenchFilters
   footprints: Array<
-    Pick<FootprintEntry, "id" | "label" | "province" | "visitedAt" | "status" | "source">
+    Pick<FootprintEntry, "id" | "label" | "province" | "status" | "source"> & { visitedAt?: string }
   >
   recommendations: Array<
     Pick<DestinationCandidate, "id" | "label" | "region" | "status" | "references"> & {
@@ -62,10 +64,7 @@ const average = (values: number[]) => {
   return values.reduce((total, value) => total + value, 0) / values.length
 }
 
-const scoreCandidate = (
-  candidate: DestinationCandidate,
-  filters: WorkbenchFilters,
-) => {
+export const scoreWeights = (filters: WorkbenchFilters) => {
   const freshnessWeight = 0.08 + (filters.freshness / 100) * 0.52
   const transportWeight = 0.08 + ((100 - filters.transportDifficulty) / 100) * 0.32
   const weekendWeight =
@@ -75,14 +74,13 @@ const scoreCandidate = (
   const totalWeight =
     freshnessWeight + transportWeight + weekendWeight + budgetWeight + valueWeight
 
-  return clampScore(
-    (candidate.scores.freshness * freshnessWeight +
-      candidate.scores.access * transportWeight +
-      candidate.scores.weekendFit * weekendWeight +
-      candidate.scores.budget * budgetWeight +
-      candidate.scores.value * valueWeight) /
-      totalWeight,
-  )
+  return {
+    freshness: freshnessWeight / totalWeight,
+    access: transportWeight / totalWeight,
+    weekendFit: weekendWeight / totalWeight,
+    budget: budgetWeight / totalWeight,
+    value: valueWeight / totalWeight,
+  }
 }
 
 const buildReasons = (
@@ -92,9 +90,10 @@ const buildReasons = (
 ) => {
   const reasons: string[] = []
 
-  if (candidate.status === "visited") reasons.push("Already visited")
+  if (candidate.status === "visited") return ["Already visited"]
 
-  if (!visitedRegions.has(candidate.region)) reasons.push("New region")
+  if (!visitedRegions.has(candidate.region) &&
+    !(candidate.coverageGroup && visitedRegions.has(candidate.coverageGroup))) reasons.push("New region")
   if (candidate.scores.access >= 75 && filters.transportDifficulty <= 40) {
     reasons.push("Easy to reach")
   }
@@ -113,13 +112,22 @@ export const rankRecommendations = (
   footprints: FootprintEntry[],
 ): RankedDestination[] => {
   const visitedRegions = new Set(footprints.map((footprint) => footprint.province))
+  const weights = scoreWeights(filters)
+  const factors = Object.keys(weights) as Array<keyof typeof weights>
 
   return candidates
-    .map((candidate) => ({
-      ...candidate,
-      totalScore: scoreCandidate(candidate, filters),
-      reasons: buildReasons(candidate, filters, visitedRegions),
-    }))
+    .map((candidate) => {
+      // Broad sample regions are insufficient evidence that this province was visited.
+      const revisitAdjustment = candidate.coverageGroup && visitedRegions.has(candidate.region)
+        ? Math.round(filters.freshness * 0.08) : 0
+      const weighted = factors.reduce((sum, key) => sum + candidate.scores[key] * weights[key], 0)
+      return {
+        ...candidate,
+        totalScore: clampScore(weighted - revisitAdjustment),
+        revisitAdjustment,
+        reasons: buildReasons(candidate, filters, visitedRegions),
+      }
+    })
     .sort((left, right) => {
       const visitedDelta = Number(left.status === "visited") - Number(right.status === "visited")
       return visitedDelta || right.totalScore - left.totalScore
@@ -143,7 +151,7 @@ export const summarizeWorkbench = (
   const visitedRegions = new Set(footprints.map((footprint) => footprint.province))
 
   return {
-    visitedCities: footprints.length,
+    visitedCities: new Set(footprints.map(({ province, label }) => province + ":" + label)).size,
     visitedRegions: visitedRegions.size,
     wantedDestinations: candidates.filter((candidate) => candidate.status === "want").length,
     laterDestinations: candidates.filter((candidate) => candidate.status === "later").length,
@@ -155,6 +163,13 @@ export const summarizeWorkbench = (
         Boolean(footprint.sourceAccount),
     ).length,
   }
+}
+
+function visitQuarter(value: string) {
+  if (/^(19|20)\d{2}-Q[1-4]$/.test(value)) return value
+  const match = /^((?:19|20)\d{2})-(0[1-9]|1[012])(?:-\d{2}(?:T.*)?)?$/.exec(value)
+  if (!match) return undefined
+  return match[1] + "-Q" + Math.ceil(Number(match[2]) / 3)
 }
 
 export const createSanitizedExport = (
@@ -173,12 +188,17 @@ export const createSanitizedExport = (
     exportedAt: new Date().toISOString(),
     privacyBoundary:
       "不包含精确坐标、原始地址、账号标识、私人备注、费用账单或原始路径记录。No exact coordinates, raw addresses, account identifiers, private notes, cost bills, or original path records are included.",
-    preferences: { ...filters },
+    preferences: {
+      budgetPressure: filters.budgetPressure,
+      freshness: filters.freshness,
+      transportDifficulty: filters.transportDifficulty,
+      weekendFit: filters.weekendFit,
+    },
     footprints: footprints.map(({ id, label, province, visitedAt, status, source }) => ({
       id,
       label,
       province,
-      visitedAt,
+      visitedAt: visitQuarter(visitedAt),
       status,
       source,
     })),
@@ -190,6 +210,19 @@ export const createSanitizedExport = (
       references,
       score: totalScore,
     })),
+  }
+}
+
+// Hiding quarters also removes the visit order and per-city repeat counts.
+export function undatedExport(value: SanitizedExport): SanitizedExport {
+  const places = new Map(value.footprints.map(place => [place.province + ":" + place.label, place]))
+  const footprints = [...places].sort(([a], [b]) => a.localeCompare(b, "zh-CN"))
+    .map(([, { label, province, status, source }], index) => ({
+      id: "city-" + (index + 1), label, province, status, source,
+    }))
+  return {
+    ...value, footprints,
+    privacyBoundary: "同城记录已合并，不包含到访顺序和季度。" + value.privacyBoundary,
   }
 }
 

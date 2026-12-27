@@ -1,3 +1,4 @@
+import { containsSensitiveText, createFallbackAdvice, reasonLabels } from "@/lib/advice-boundary"
 import type {
   DestinationStatus,
   RankedDestination,
@@ -60,6 +61,7 @@ export interface TravelAdviceResult {
     privacyBoundary: "sanitized-context-only"
     cached?: boolean
     fallback?: boolean
+    local?: boolean
     fallbackReason?:
       | "empty_upstream"
       | "invalid_output"
@@ -93,9 +95,9 @@ export function createTravelAdviceRequest(
   question: string,
 ): TravelAdviceRequest {
   const sourceById = new Map(candidateSources.map((candidate) => [candidate.id, candidate]))
-  const candidates = ranked.slice(0, 1).flatMap((rankedCandidate) => {
+  const candidates = ranked.filter(({ status }) => status !== "visited").slice(0, 1).flatMap((rankedCandidate) => {
     const source = sourceById.get(rankedCandidate.id)
-    if (!source) return []
+    if (!source || source.status === "visited") return []
 
     return [{
       id: source.id,
@@ -106,12 +108,16 @@ export function createTravelAdviceRequest(
       summary: source.summary,
       status: source.status,
       score: rankedCandidate.totalScore,
-      reasons: rankedCandidate.reasons,
+      reasons: rankedCandidate.reasons.map((reason) => reasonLabels[reason] ?? reason),
       references: source.references,
     }]
   })
 
   const trimmedQuestion = question.trim()
+  if (!candidates.length) throw new Error("暂无未去候选。")
+  if (containsSensitiveText(trimmedQuestion)) {
+    throw new Error("补充限制里可能包含联系方式、地址或坐标，请删除后重试。")
+  }
 
   return {
     filters: {
@@ -127,6 +133,18 @@ export function createTravelAdviceRequest(
     },
     candidates,
     ...(trimmedQuestion ? { question: trimmedQuestion.slice(0, 240) } : {}),
+  }
+}
+
+export function localAdvice(request: TravelAdviceRequest): TravelAdviceResult {
+  return {
+    advice: createFallbackAdvice(request),
+    meta: {
+      model: "local",
+      local: true,
+      generatedAt: new Date().toISOString(),
+      privacyBoundary: "sanitized-context-only",
+    },
   }
 }
 
@@ -148,12 +166,23 @@ export async function fetchTravelAdvice(
 
   if (response.headers.get("Content-Type")?.includes("text/event-stream")) {
     payload = await readAdviceEventStream(response, onProgress)
-  } else {
+  } else if (response.headers.get("Content-Type")?.includes("application/json")) {
     payload = await response.json() as AdvicePayload
+  } else {
+    throw new Error("此环境未连接 AI 服务，可使用本地方案。")
   }
 
-  if (!response.ok || !payload.ok || !payload.advice || !payload.meta) {
-    throw new Error(payload.error?.message ?? "AI 简报暂时不可用，请稍后重试。")
+  if (!response.ok || !payload?.ok || !payload.advice || !payload.meta) {
+    throw new Error(payload?.error?.message ?? "AI 简报暂时不可用，请稍后重试。")
+  }
+  const { advice, meta } = payload
+  if (!Number.isFinite(Date.parse(meta.generatedAt)) || meta.privacyBoundary !== "sanitized-context-only" ||
+      typeof advice.title !== "string" || !advice.title.trim() ||
+      typeof advice.recommendation !== "string" || !advice.recommendation.trim() ||
+      !["low", "medium", "high"].includes(advice.confidence) ||
+      ![advice.whyNow, advice.routeOutline, advice.tradeoffs, advice.checklist].every((list) =>
+        Array.isArray(list) && list.length && list.every((line) => typeof line === "string" && line.trim()))) {
+    throw new Error("简报内容不完整，可重新生成或使用本地方案。")
   }
 
   return { advice: payload.advice, meta: payload.meta }
@@ -201,6 +230,10 @@ async function readAdviceEventStream(
     buffer = blocks.pop() ?? ""
     blocks.forEach(consumeBlock)
     if (done) break
+    if (terminal) {
+      await reader.cancel().catch(() => undefined)
+      break
+    }
   }
   if (buffer.trim()) consumeBlock(buffer)
 

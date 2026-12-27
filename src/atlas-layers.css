@@ -1,0 +1,58 @@
+.map-search select {
+  flex: none;
+  max-width: 100px;
+  padding: 0 0 0 7px;
+  min-height: 32px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  color: var(--report-accent);
+  background-color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+.map-legend {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  left: 16px;
+  bottom: 46px;
+  z-index: 2;
+  border-radius: 6px;
+  padding: 7px 12px;
+  background: #fffffff5;
+  font-size: 12px;
+  color: var(--text);
+  box-shadow: 0 2px 10px #113b3a12;
+  pointer-events: none;
+}
+.map-legend span { display: inline-flex; gap: 3px; align-items: center; }
+.map-legend span:not(:first-child)::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--region-color);
+  border: 1px solid #143d351a;
+}
+.showing-coverage .region-pill:not(.city-row) { height: 46px; }
+.showing-coverage .region-pill:not(.city-row)::before { border: 1px solid #153e341c; border-radius: 3px; width: 14px; height: 14px; }
+.province-add { margin-top: 14px; margin-left: 2px; grid-column: 1/-1; }
+.snapshot-dialog .print-choice { margin: 0; min-height: 42px; }
+.snapshot-dialog.dialog-content img { max-height: min(57dvh, max(200px, calc(100dvh - 292px))); }
+@media (max-width: 850px) {
+  .map-legend { left: 10px; bottom: 38px; font-size: 11px; padding: 5px 8px; gap: 6px; }
+  .map-panel .map-panel-head { max-width: calc(100% - 164px); }
+  .map-panel .map-breadcrumb { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .showing-coverage .region-panel .region-list { grid-auto-rows: min-content; }
+  .showing-coverage .region-pill:not(.city-row) { height: auto; }
+}
+@media (max-width: 540px) {
+  .map-panel .map-panel-head { max-width: calc(100% - 148px); }
+  .map-panel .map-panel-head:has(.map-breadcrumb) .map-reset-button { font-size: 0; gap: 0; }
+  .map-panel .map-panel-head .map-breadcrumb { font-size: 11px; padding-block: 4px; }
+  .map-legend { display: grid; gap: 1px; padding: 5px 8px; font-size: 10px; }
+  .map-legend span:first-child { font-weight: 650; }
+  .map-legend span:not(:first-child)::before { width: 9px; height: 9px; }
+  .showing-coverage .region-pill { min-height: 44px; }
+}

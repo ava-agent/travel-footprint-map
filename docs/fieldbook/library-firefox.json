@@ -1,0 +1,129 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "counts": [
+        {
+          "id": "domestic",
+          "total": 22,
+          "visible": 19,
+          "pixels": 863
+        },
+        {
+          "id": "neighbors",
+          "total": 22,
+          "visible": 12,
+          "pixels": 1137
+        },
+        {
+          "id": "gaps",
+          "total": 24,
+          "visible": 16,
+          "pixels": 1137
+        },
+        {
+          "id": "local",
+          "total": 12,
+          "visible": 6,
+          "pixels": 1392
+        }
+      ],
+      "audit": {
+        "passed": 22,
+        "violations": []
+      }
+    },
+    {
+      "width": 768,
+      "counts": [
+        {
+          "id": "domestic",
+          "total": 22,
+          "visible": 15,
+          "pixels": 863
+        },
+        {
+          "id": "neighbors",
+          "total": 22,
+          "visible": 10,
+          "pixels": 1137
+        },
+        {
+          "id": "gaps",
+          "total": 24,
+          "visible": 13,
+          "pixels": 1137
+        },
+        {
+          "id": "local",
+          "total": 12,
+          "visible": 6,
+          "pixels": 1392
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "counts": [
+        {
+          "id": "domestic",
+          "total": 22,
+          "visible": 10,
+          "pixels": 863
+        },
+        {
+          "id": "neighbors",
+          "total": 22,
+          "visible": 8,
+          "pixels": 1137
+        },
+        {
+          "id": "gaps",
+          "total": 24,
+          "visible": 8,
+          "pixels": 1137
+        },
+        {
+          "id": "local",
+          "total": 12,
+          "visible": 6,
+          "pixels": 1392
+        }
+      ],
+      "audit": {
+        "passed": 22,
+        "violations": []
+      }
+    },
+    {
+      "width": 320,
+      "counts": [
+        {
+          "id": "domestic",
+          "total": 22,
+          "visible": 8,
+          "pixels": 863
+        },
+        {
+          "id": "neighbors",
+          "total": 22,
+          "visible": 7,
+          "pixels": 1137
+        },
+        {
+          "id": "gaps",
+          "total": 24,
+          "visible": 8,
+          "pixels": 1137
+        },
+        {
+          "id": "local",
+          "total": 12,
+          "visible": 5,
+          "pixels": 1392
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

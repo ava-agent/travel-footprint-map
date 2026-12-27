@@ -1,0 +1,256 @@
+{
+  "base": "https://058e361d.travel-footprint-public.pages.dev/",
+  "bytes": 17285460,
+  "artifacts": [
+    {
+      "route": "/",
+      "bytes": 1708,
+      "sha256": "e7795beb1c0c6b5f59c249ecdeacd687e3d817fedfdeedce6a154a2601036af1"
+    },
+    {
+      "route": "/assets/china-footprint-map-Dnk3JKMY.js",
+      "bytes": 15565,
+      "sha256": "1a2ce1a5291f547fe965cffcd5ba233e4491975c805d4223987b6ad0529fcd05"
+    },
+    {
+      "route": "/assets/dist-DDLpbGPN.js",
+      "bytes": 218118,
+      "sha256": "5e3d89f27fa67ce496d6b38442cf9c456624fbdb74b9083d4534290fc836e28a"
+    },
+    {
+      "route": "/assets/index-BeiIDaek.css",
+      "bytes": 80276,
+      "sha256": "ebaf0941a0355c0455dfd43302bb86037ad12dbefc5c8eda5979a1d189c3f748"
+    },
+    {
+      "route": "/assets/index-Dv1atmqK.js",
+      "bytes": 345004,
+      "sha256": "ffe6c8837c695dc08dd4180a17d65989c37b82b6f12ede73093a203c8b18f06e"
+    },
+    {
+      "route": "/assets/itinerary-calendar-w67w98TE.js",
+      "bytes": 77855,
+      "sha256": "f356cc97b34b33a42d678ae02b73522c72408ba09ba8eef4d9550af0f382b6c2"
+    },
+    {
+      "route": "/assets/library-map-CKV3Wswe.js",
+      "bytes": 161659,
+      "sha256": "fef044506ff34adf737f58378ce649f179e149aca272d9ae49b57a00c427c546"
+    },
+    {
+      "route": "/assets/map-engine-D2zgQA9n.js",
+      "bytes": 352226,
+      "sha256": "c24503cf55a279b2f3249e46c270399763f15fec2bb0b4d4ff7cf879656f177c"
+    },
+    {
+      "route": "/assets/map-renderer-BwM_-bQ6.js",
+      "bytes": 182521,
+      "sha256": "91605e7258feac0f6d78df90660b478b8bcf6560c83043a4268e62f4340051d8"
+    },
+    {
+      "route": "/assets/minus-DpY47VxS.js",
+      "bytes": 391,
+      "sha256": "9fe361b694dcda5e664ac779f3befdbaa99c8f6784d66f9bf51260f16e5d346c"
+    },
+    {
+      "route": "/assets/rolldown-runtime-BLXQ4ufn.js",
+      "bytes": 779,
+      "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+    },
+    {
+      "route": "/atlas-worker.js",
+      "bytes": 3518,
+      "sha256": "f016e9bd2d46d39ddc29b31ae1cae9bb4639c2b232b50449ce9d07c85e306bd6"
+    },
+    {
+      "route": "/china.json",
+      "bytes": 582522,
+      "sha256": "99adfeded5223848bbe37a0a12f8023e11ee12161c7800521c27db42fdeac275"
+    },
+    {
+      "route": "/media/fieldbook-cover.webp",
+      "bytes": 129318,
+      "sha256": "4362489e1056dffa20ae616eca7984df7f0b347540697b7981f8f19b044f2895"
+    },
+    {
+      "route": "/media/fieldbook-tour.mp4",
+      "bytes": 2842046,
+      "sha256": "7a14432dda6cf9d3e9279ec6304d03736f451e52a8b7f10282723f2853de4d3f"
+    },
+    {
+      "route": "/media/fieldbook-tour.vtt",
+      "bytes": 514,
+      "sha256": "47342529dc58144d533fb09bf4a9a17125e7e604a4ca05b59045ac5c9bf949fd"
+    },
+    {
+      "route": "/media/fieldbook-tour.webm",
+      "bytes": 2793555,
+      "sha256": "2451315b0fa448085673a2f9b2e30ec2eaa59bde57414d44ba158580b2149216"
+    },
+    {
+      "route": "/media/jeju.webp",
+      "bytes": 170546,
+      "sha256": "7c1d27c084df1c61df21d49072458f15d7bda41441d43c08b4cc71b686111c09"
+    },
+    {
+      "route": "/media/jingmai.webp",
+      "bytes": 192174,
+      "sha256": "63d5fd2df719fd4d74fdb7d6c292bc06c918bb054149ee781f9e8a621ef53383"
+    },
+    {
+      "route": "/media/shanxi.webp",
+      "bytes": 169248,
+      "sha256": "b89808cbfb40fdb67976ee7a5ba7358ed246c9f0d1bcd1babe5f592f85523096"
+    },
+    {
+      "route": "/media/sichuan.webp",
+      "bytes": 160576,
+      "sha256": "f5cb40614afc2aa1d7eab545018ebf9f485206b284b2d512961f2681c80baf8a"
+    },
+    {
+      "route": "/media/silk-road.webp",
+      "bytes": 197370,
+      "sha256": "8ca6e8db3e3e78931ccae528cdac00606ee6d08227cd42a9d338f04d276f2fdf"
+    },
+    {
+      "route": "/media/terrain.webp",
+      "bytes": 502868,
+      "sha256": "157fd08cafa6353eb5753cfda4adf8361ddd1c96a94c970123d3bfb03e0e7f57"
+    },
+    {
+      "route": "/media/travel-footprint-icon.png",
+      "bytes": 1714,
+      "sha256": "60ef05d835e9b7fbf00a1ba3ec4da9f5f9f43e9a894a9ecf346371222b2e6a1e"
+    },
+    {
+      "route": "/media/travel-footprint-poster.webp",
+      "bytes": 59488,
+      "sha256": "06e21cdd8685c81980e59f074c1ff6d6fc4a52e3d638e189c1fa66ba1e3dc04a"
+    },
+    {
+      "route": "/media/travel-footprint-promo.mp4",
+      "bytes": 4843099,
+      "sha256": "f47f3992c4a71905171c26b8793a06f22c2a4ccee710667ed5fc28f397b3b720"
+    },
+    {
+      "route": "/media/travel-journey.webp",
+      "bytes": 267442,
+      "sha256": "9835481e9c21866c2c4f6ed8264762ca938b8231c493b0a2cd202d4e8520dcc8"
+    },
+    {
+      "route": "/media/yulin.webp",
+      "bytes": 128226,
+      "sha256": "702cc49cb353a70ee24e6e80843ab2cb5d5ae78d18330806d9abe13ab33081d3"
+    },
+    {
+      "route": "/places/dali.webp",
+      "bytes": 13856,
+      "sha256": "8158641890e2a003d3c8736119136f87f4801d73b32c7ca6a1ab934971e6933d"
+    },
+    {
+      "route": "/places/delta.webp",
+      "bytes": 24332,
+      "sha256": "cf2b36a5520ba3988a62a2b754a835f03a1318ff0bfcf3476e36c3f122ef765f"
+    },
+    {
+      "route": "/places/gobi.webp",
+      "bytes": 7338,
+      "sha256": "52d9a905fa60344965da3885b32dca349021f9f0567b07c86f1d92db8573c74a"
+    },
+    {
+      "route": "/places/jeju-olle.webp",
+      "bytes": 148306,
+      "sha256": "fa02cc29c921094a1bfc7f30c8a9a22efe7c7631472f7395f90ed2a24c58e326"
+    },
+    {
+      "route": "/places/jingmai-wengding.webp",
+      "bytes": 111730,
+      "sha256": "6313f7ace2d81136c6dfaff7ef339281c7ae772bdfbf328a95bed039f89873db"
+    },
+    {
+      "route": "/places/karst.webp",
+      "bytes": 12756,
+      "sha256": "7f61ffef67588229b46abb363b6c079e208c69ad784cfd1f7e64f87cba52c119"
+    },
+    {
+      "route": "/places/north.webp",
+      "bytes": 10448,
+      "sha256": "c71982e103a34943f9c87f612120d82bc85afaf77e5e762284d0a4320fa0de89"
+    },
+    {
+      "route": "/places/northeast.webp",
+      "bytes": 18990,
+      "sha256": "2b34f19a7ae99bd6a82bcc400a82a219edccdd177a9264fd5487dd16aa919e9c"
+    },
+    {
+      "route": "/places/shanxi-architecture.webp",
+      "bytes": 228514,
+      "sha256": "e06705f12b632067dc7852126a4f380334e88321084749cbfe58a3b5546ca331"
+    },
+    {
+      "route": "/places/south.webp",
+      "bytes": 13516,
+      "sha256": "9879ecb38fc9002b27d71ca694d99452399bbbe75af0e1a8ff887abd8b77f374"
+    },
+    {
+      "route": "/places/uzbekistan-silk-road.webp",
+      "bytes": 86352,
+      "sha256": "d1172ab5d6d665dd304125ac0ed3c0002f6467a7f9906bfb5dcc857233f1ef48"
+    },
+    {
+      "route": "/places/western-sichuan.webp",
+      "bytes": 140364,
+      "sha256": "a57f943d1814069cf8218b7a2b47b235550eab1c0954fb4ee5d378d4915b9ab7"
+    },
+    {
+      "route": "/places/yulin-heritage.webp",
+      "bytes": 167248,
+      "sha256": "4064b9b035010abe9dd2d0013ce416a09bfaf2d05529f65066725e57312c2755"
+    },
+    {
+      "route": "/terrain/asia.webp",
+      "bytes": 184636,
+      "sha256": "e7f0edb6f75edbc6fff16330c82552f132bb252a50450c87f9786134fe0727f1"
+    },
+    {
+      "route": "/terrain/delta.webp",
+      "bytes": 544450,
+      "sha256": "f52921496b80e800b75e66b3460b1d3e36019544a894a62ed47764bde212c0e4"
+    },
+    {
+      "route": "/terrain/earth.webp",
+      "bytes": 494318,
+      "sha256": "4163c783626c530c5a073ee7d45ad29d5d615ef58bcb3b7b0271f1a389bded19"
+    },
+    {
+      "route": "/terrain/jeju-olle.webp",
+      "bytes": 14518,
+      "sha256": "9d2313ad38fd32f663b4c4fb68210f521312c9346092332841d62b60cf50338f"
+    },
+    {
+      "route": "/terrain/jingmai-wengding.webp",
+      "bytes": 169886,
+      "sha256": "22a792508fbc97960ca44f2a9868662546376348644d268c21175cd0c09625d5"
+    },
+    {
+      "route": "/terrain/shanxi-architecture.webp",
+      "bytes": 107662,
+      "sha256": "1df935c7b98b0d8be66cc84bd8b2352552abb24d4b0190363565dbcfea29b9a8"
+    },
+    {
+      "route": "/terrain/uzbekistan-silk-road.webp",
+      "bytes": 17298,
+      "sha256": "b4b8715720acbbee739b2a686a50ee0b551b23a2ef7b0388cb259c764c9e5ec8"
+    },
+    {
+      "route": "/terrain/western-sichuan.webp",
+      "bytes": 217230,
+      "sha256": "07646b5e771f0a9e7b0f905d7834337f6bd8b6f77d686300d419779eab0d01dc"
+    },
+    {
+      "route": "/terrain/yulin-heritage.webp",
+      "bytes": 71386,
+      "sha256": "df836186b2795ab47d955454d5e06f40d3785e79e06270b250bffb36f9054627"
+    }
+  ]
+}

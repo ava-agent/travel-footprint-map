@@ -30,7 +30,7 @@ const clampPreference = (value: unknown, fallback: number) =>
     ? Math.max(0, Math.min(100, Math.round(value / 5) * 5))
     : fallback
 
-function normalizeFilters(value: unknown, defaults: WorkbenchFilters): WorkbenchFilters {
+export function normalizeFilters(value: unknown, defaults: WorkbenchFilters): WorkbenchFilters {
   if (!value || typeof value !== "object" || Array.isArray(value)) return defaults
   const filters = value as Partial<WorkbenchFilters>
 
@@ -47,7 +47,7 @@ function normalizeFilters(value: unknown, defaults: WorkbenchFilters): Workbench
   }
 }
 
-function applyStatuses(
+export function applyStatuses(
   candidates: WorkbenchDestination[],
   statuses: unknown,
 ) {
@@ -97,7 +97,7 @@ export function saveWorkbenchSnapshot(
   storage: StorageAdapter | null,
   snapshot: WorkbenchSnapshot,
 ) {
-  if (!storage) return
+  if (!storage) return false
 
   const payload: StoredWorkbench = {
     version: STORAGE_VERSION,
@@ -110,8 +110,9 @@ export function saveWorkbenchSnapshot(
   try {
     storage.setItem(WORKBENCH_STORAGE_KEY, JSON.stringify(payload))
     storage.removeItem(LEGACY_STATUS_KEY)
+    return true
   } catch {
-    // Private browsing and quota limits should not break the workbench.
+    return false
   }
 }
 

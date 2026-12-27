@@ -1,0 +1,168 @@
+{
+  "target": "http://127.0.0.1:8798/",
+  "indexSha256": "e7795beb1c0c6b5f59c249ecdeacd687e3d817fedfdeedce6a154a2601036af1",
+  "unchanged": true,
+  "widths": "suite defaults",
+  "results": [
+    {
+      "label": "quality-typecheck",
+      "ok": true,
+      "seconds": 80
+    },
+    {
+      "label": "quality-lint",
+      "ok": true,
+      "seconds": 50
+    },
+    {
+      "label": "quality-check-deadcode",
+      "ok": true,
+      "seconds": 9
+    },
+    {
+      "label": "quality-test",
+      "ok": true,
+      "seconds": 5
+    },
+    {
+      "label": "quality-test-isolation",
+      "ok": true,
+      "seconds": 11
+    },
+    {
+      "label": "quality-test-accounts",
+      "ok": true,
+      "seconds": 25
+    },
+    {
+      "label": "tour-chromium",
+      "ok": true,
+      "seconds": 8
+    },
+    {
+      "label": "tour-firefox",
+      "ok": true,
+      "seconds": 23
+    },
+    {
+      "label": "tour-webkit",
+      "ok": true,
+      "seconds": 9
+    },
+    {
+      "label": "production-chromium",
+      "ok": true,
+      "seconds": 11
+    },
+    {
+      "label": "transfer-chromium",
+      "ok": true,
+      "seconds": 7
+    },
+    {
+      "label": "transfer-firefox",
+      "ok": true,
+      "seconds": 13
+    },
+    {
+      "label": "transfer-webkit",
+      "ok": true,
+      "seconds": 11
+    },
+    {
+      "label": "library-chromium",
+      "ok": true,
+      "seconds": 23
+    },
+    {
+      "label": "library-firefox",
+      "ok": true,
+      "seconds": 34
+    },
+    {
+      "label": "library-webkit",
+      "ok": true,
+      "seconds": 51
+    },
+    {
+      "label": "offline-chromium",
+      "ok": true,
+      "seconds": 5
+    },
+    {
+      "label": "offline-firefox",
+      "ok": true,
+      "seconds": 9
+    },
+    {
+      "label": "offline-webkit",
+      "ok": true,
+      "seconds": 8
+    },
+    {
+      "label": "editions-chromium",
+      "ok": true,
+      "seconds": 49
+    },
+    {
+      "label": "editions-firefox",
+      "ok": true,
+      "seconds": 105
+    },
+    {
+      "label": "editions-webkit",
+      "ok": true,
+      "seconds": 137
+    },
+    {
+      "label": "workspace-chromium",
+      "ok": true,
+      "seconds": 30
+    },
+    {
+      "label": "journey-chromium",
+      "ok": true,
+      "seconds": 36
+    },
+    {
+      "label": "journey-firefox",
+      "ok": true,
+      "seconds": 97
+    },
+    {
+      "label": "journey-webkit",
+      "ok": true,
+      "seconds": 71
+    },
+    {
+      "label": "atlas-chromium",
+      "ok": true,
+      "seconds": 34
+    },
+    {
+      "label": "atlas-firefox",
+      "ok": true,
+      "seconds": 73
+    },
+    {
+      "label": "atlas-webkit",
+      "ok": true,
+      "seconds": 79
+    },
+    {
+      "label": "slow-map-node",
+      "ok": true,
+      "seconds": 14
+    },
+    {
+      "label": "artifacts-node",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "label": "start-node",
+      "ok": true,
+      "seconds": 4
+    }
+  ]
+}

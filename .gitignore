@@ -2,6 +2,9 @@ node_modules/
 dist/
 coverage/
 .wrangler/
+supabase/.temp/
+supabase/.branches/
+.dev.vars*
 .vercel/
 .playwright-cli/
 output/

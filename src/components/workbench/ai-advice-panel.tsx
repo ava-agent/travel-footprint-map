@@ -1,10 +1,12 @@
 import {
   AlertCircle,
   Bot,
+  FileText,
   LoaderCircle,
   Send,
   ShieldCheck,
   Sparkles,
+  Square,
 } from "lucide-react"
 
 import type { TravelAdviceResult } from "@/lib/travel-advice"
@@ -25,6 +27,8 @@ interface AiAdvicePanelProps {
   progressMessage: string
   isStale: boolean
   onGenerate: () => Promise<void>
+  onLocal: () => void
+  onCancel: () => void
 }
 
 export default function AiAdvicePanel({
@@ -37,6 +41,8 @@ export default function AiAdvicePanel({
   progressMessage,
   isStale,
   onGenerate,
+  onLocal,
+  onCancel,
 }: AiAdvicePanelProps) {
   return (
     <section className="ai-advisor" aria-labelledby="ai-advisor-title">
@@ -44,12 +50,12 @@ export default function AiAdvicePanel({
         <div className="workbench-panel-title">
           <Sparkles size={18} aria-hidden="true" />
           <div>
-            <h3 id="ai-advisor-title">Ark AI 决策简报</h3>
-            <p>只解释当前首选，不替代确定性排序。</p>
+            <h3 id="ai-advisor-title">首选路线简报</h3>
+            <p>本地方案仅使用当前排序，AI 可额外考虑补充限制。</p>
           </div>
         </div>
         <span className="ai-provider-badge">
-          <Bot size={14} aria-hidden="true" />Agent Plan · ark-code-latest
+          <Bot size={14} aria-hidden="true" />Ark AI
         </span>
       </div>
 
@@ -57,32 +63,37 @@ export default function AiAdvicePanel({
         className="ai-prompt-row"
         onSubmit={(event) => {
           event.preventDefault()
-          void onGenerate()
+          if (status !== "loading") void onGenerate()
         }}
       >
         <label htmlFor="ai-travel-question">补充限制</label>
         <input
           id="ai-travel-question"
           value={question}
+          aria-describedby="advice-privacy"
           maxLength={240}
           placeholder="例如：不自驾，4 天内，避开高海拔"
           onChange={(event) => onQuestionChange(event.target.value)}
         />
-        <button type="submit" disabled={status === "loading"}>
-          {status === "loading"
-            ? <LoaderCircle className="ai-spinner" size={17} aria-hidden="true" />
-            : <Send size={17} aria-hidden="true" />}
-          {status === "loading" ? "生成中" : result ? "重新生成" : "生成简报"}
+        <button type="button" className="local-brief-button" onClick={onLocal}>
+          <FileText size={16} aria-hidden="true" />本地方案
         </button>
+        {status === "loading" ? (
+          <button type="button" onClick={onCancel}><Square size={15} />取消生成</button>
+        ) : (<button type="submit">
+          <Send size={17} aria-hidden="true" />
+          {result && !result.meta.local ? "重新生成" : "生成简报"}
+        </button>)}
       </form>
 
-      <p className="ai-privacy-note">
+      <p className="ai-privacy-note" id="advice-privacy">
         <ShieldCheck size={14} aria-hidden="true" />
-        仅发送首选候选、偏好数值与足迹聚合统计 · 每小时最多 8 次
+        生成 AI 简报会发送首选、偏好、足迹计数与补充限制。请勿填写个人信息。每小时最多 8 次。
       </p>
 
       {status === "loading" && (
         <p className="ai-loading-status" role="status">
+          <LoaderCircle className="ai-spinner" size={17} aria-hidden="true" />
           <span>{progressMessage}</span>
           <time>{elapsedSeconds}s</time>
         </p>
@@ -99,7 +110,7 @@ export default function AiAdvicePanel({
         <article className={`ai-brief${isStale ? " stale" : ""}`} aria-live="polite">
           <div className="ai-brief-head">
             <div>
-              <p>{confidenceLabels[result.advice.confidence]}</p>
+              <p>{result.meta.local ? "本地方案 · 未发送数据" : result.meta.fallback ? "规则方案" : "Ark AI · " + confidenceLabels[result.advice.confidence]}</p>
               <h3>{result.advice.title}</h3>
             </div>
             <time dateTime={result.meta.generatedAt}>
@@ -114,12 +125,13 @@ export default function AiAdvicePanel({
             </time>
           </div>
           <p className="ai-recommendation">{result.advice.recommendation}</p>
+          {result.meta.local && <p className="ai-fallback-note">根据当前偏好和路线资料整理，不处理补充限制。</p>}
           {result.meta.fallback && (
             <p className="ai-fallback-note">
-              Ark 本次未返回可用结构，当前展示确定性排序生成的脱敏回退简报。
+              本次未获得可用的 AI 简报。以下为规则方案，未处理补充限制。
             </p>
           )}
-          {isStale && <p className="ai-stale-note">偏好或首选已变化，请重新生成。</p>}
+          {isStale && <p className="ai-stale-note">筛选条件、候选或补充限制已变化，请重新生成。</p>}
           <div className="ai-brief-grid">
             <section>
               <h4>为什么是现在</h4>

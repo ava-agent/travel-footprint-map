@@ -1,6 +1,13 @@
-import { BookOpenText, Clock3 } from "lucide-react"
+import { useState } from "react"
+import { BookOpenText, ListFilter, RotateCcw } from "lucide-react"
+import { SaveIdea, RouteLink } from "@/components/trip-notebook"
+import { routeIdea } from "@/lib/notebook"
+import { useNotebook } from "@/hooks/use-notebook"
 
 import type { WorkbenchDestination } from "@/data/travel-workbench-demo"
+import { tripEditions } from "@/data/trip-editions"
+import { travelSources } from "@/data/travel-sources"
+import { reasonLabels } from "@/lib/advice-boundary"
 import type {
   DestinationStatus,
   RankedDestination,
@@ -10,15 +17,6 @@ const statusLabels: Record<DestinationStatus, string> = {
   want: "想去",
   later: "以后",
   visited: "已去",
-}
-
-const reasonLabels: Record<string, string> = {
-  "Already visited": "已完成",
-  "New region": "新区域",
-  "Easy to reach": "交通友好",
-  "Weekend-ready": "短假适配",
-  "Good value": "性价比高",
-  "Fresh option": "体验新鲜",
 }
 
 interface RankedDestinationListProps {
@@ -35,7 +33,7 @@ function CandidateStatusControl({
   onChange: (status: DestinationStatus) => void
 }) {
   return (
-    <div className="candidate-status-control" aria-label={`${candidate.label}状态`}>
+    <div role="group" className="candidate-status-control" aria-label={`${candidate.label}状态`}>
       {(Object.keys(statusLabels) as DestinationStatus[]).map((status) => (
         <button
           key={status}
@@ -56,17 +54,43 @@ export default function RankedDestinationList({
   candidateById,
   onStatusChange,
 }: RankedDestinationListProps) {
+  const { openRoute } = useNotebook()
+  const [status, setStatus] = useState("")
+  const [days, setDays] = useState("")
+  const visible = ranked.filter(item => (!status || item.status === status) &&
+    (!days || tripEditions[item.id]?.min <= Number(days)))
+  const resetList = () => {
+    setStatus("")
+    setDays("")
+  }
   return (
     <section className="recommendation-panel" aria-labelledby="ranking-title">
       <div className="workbench-panel-title">
-        <Clock3 size={18} aria-hidden="true" />
+        <ListFilter size={18} aria-hidden="true" />
         <div>
-          <h3 id="ranking-title">动态候选顺序</h3>
-          <p>标记“已去”后自动沉底，不再占用下一站首选。</p>
+          <h3 id="ranking-title">候选路线</h3>
+          <p role="status">共 {visible.length} 条 · 按偏好评分排序，已去的排在最后</p>
         </div>
       </div>
+      <div className="candidate-filters">
+        <select aria-label="假期上限" value={days} onChange={event => setDays(event.target.value)}>
+          <option value="">天数不限</option>
+          {[4, 5, 6, 7, 8].map(limit => <option key={limit} value={limit}>最多 {limit} 天</option>)}
+        </select>
+        <select aria-label="候选状态" value={status} onChange={event => setStatus(event.target.value)}>
+          <option value="">全部状态</option>
+          {Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+        {(days || status) && <button type="button" title="清除筛选" aria-label="清除筛选" onClick={resetList}>
+          <RotateCcw size={16} aria-hidden="true" />
+        </button>}
+      </div>
       <div className="ranked-list">
-        {ranked.map((rankedCandidate, index) => {
+        {!visible.length && <div className="no-candidates">
+          <p>暂无符合条件的路线</p>
+          <button type="button" onClick={resetList}>查看全部路线</button>
+        </div>}
+        {visible.map((rankedCandidate, index) => {
           const candidate = candidateById.get(rankedCandidate.id)
           if (!candidate) return null
 
@@ -75,8 +99,13 @@ export default function RankedDestinationList({
               className={`ranked-candidate${candidate.status === "visited" ? " visited" : ""}`}
               key={candidate.id}
             >
-              <div className="candidate-rank" aria-label={`第 ${index + 1} 名`}>
-                {String(index + 1).padStart(2, "0")}
+              <div className="candidate-rank">
+                <span className="sr-only">第 {index + 1} 名</span>
+                <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <button type="button" className="rank-image" aria-label={"行程地图：" + candidate.label}
+                  onClick={() => openRoute(candidate.id)} title={candidate.label}>
+                  <img src={"/places/" + candidate.id + ".webp"} loading="lazy" alt="" />
+                </button>
               </div>
               <div className="ranked-candidate-main">
                 <div className="ranked-candidate-head">
@@ -88,18 +117,27 @@ export default function RankedDestinationList({
                 </div>
                 <p className="candidate-summary">{candidate.summary}</p>
                 <div className="candidate-reasons">
+                  {!!rankedCandidate.revisitAdjustment && candidate.status !== "visited" && (
+                    <span>同省已有足迹 · 新鲜度减 {rankedCandidate.revisitAdjustment} 分</span>
+                  )}
                   {rankedCandidate.reasons.map((reason) => (
                     <span key={reason}>{reasonLabels[reason] ?? reason}</span>
                   ))}
                 </div>
                 <p className="candidate-references">
                   <BookOpenText size={13} aria-hidden="true" />
-                  公开参考：{candidate.references.join(" · ")}
+                  {candidate.references.map((reference) => (
+                    <a key={reference} href={travelSources[reference]} rel="noreferrer" target="_blank">{reference}</a>
+                  ))}
                 </p>
-                <CandidateStatusControl
-                  candidate={candidate}
-                  onChange={(status) => onStatusChange(candidate.id, status)}
-                />
+                <div className="rank-actions">
+                  <CandidateStatusControl
+                    candidate={candidate}
+                    onChange={(status) => onStatusChange(candidate.id, status)}
+                  />
+                  <RouteLink id={candidate.id} days={days ? Math.min(Number(days), tripEditions[candidate.id].max) : undefined} />
+                  <SaveIdea title={routeIdea.get(candidate.id)!.title} />
+                </div>
               </div>
             </article>
           )

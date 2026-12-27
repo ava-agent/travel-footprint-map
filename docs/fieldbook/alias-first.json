@@ -1,0 +1,38 @@
+{
+  "target": "https://personal-workspace.travel-footprint-public.pages.dev/",
+  "indexSha256": "e7795beb1c0c6b5f59c249ecdeacd687e3d817fedfdeedce6a154a2601036af1",
+  "unchanged": true,
+  "widths": "suite defaults",
+  "results": [
+    {
+      "label": "artifacts-node",
+      "ok": true,
+      "seconds": 30
+    },
+    {
+      "label": "pages-node",
+      "ok": true,
+      "seconds": 4
+    },
+    {
+      "label": "tour-chromium",
+      "ok": true,
+      "seconds": 10
+    },
+    {
+      "label": "tour-firefox",
+      "ok": true,
+      "seconds": 8
+    },
+    {
+      "label": "tour-webkit",
+      "ok": true,
+      "seconds": 9
+    },
+    {
+      "label": "production-chromium",
+      "ok": false,
+      "seconds": 37
+    }
+  ]
+}

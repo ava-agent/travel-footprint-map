@@ -1,94 +1,49 @@
-import { useEffect, useMemo, useState } from "react"
+import { useMemo } from "react"
 
+import { footprintPoints } from "@/data/travel-report"
+import { workbenchFootprints, type WorkbenchDestination } from "@/data/travel-workbench-demo"
+import { useWorkspace } from "@/hooks/use-workspace"
 import {
-  defaultWorkbenchFilters,
-  workbenchCandidates,
-  workbenchFootprints,
-  type WorkbenchDestination,
-} from "@/data/travel-workbench-demo"
-import {
-  computeAverageRecommendationScore,
-  createSanitizedExport,
-  rankRecommendations,
-  summarizeWorkbench,
-  updateCandidateStatus,
-  type DestinationStatus,
-  type WorkbenchFilters,
+  computeAverageRecommendationScore, createSanitizedExport, rankRecommendations,
+  summarizeWorkbench, updateCandidateStatus, type DestinationStatus, type WorkbenchFilters,
 } from "@/lib/travel-workbench"
-import {
-  clearWorkbenchSnapshot,
-  loadWorkbenchSnapshot,
-  saveWorkbenchSnapshot,
-} from "@/lib/workbench-storage"
-
-const browserStorage = () => typeof window === "undefined" ? null : window.localStorage
+import { changeVisit, visitEntries, visitPoints, type Visit } from "@/lib/visits"
+import { freshWorkspace } from "@/lib/workspace"
 
 export function useTravelWorkbench() {
-  const initialSnapshot = useMemo(
-    () => loadWorkbenchSnapshot(
-      browserStorage(),
-      defaultWorkbenchFilters,
-      workbenchCandidates,
-    ),
-    [],
-  )
-  const [filters, setFilters] = useState<WorkbenchFilters>(initialSnapshot.filters)
-  const [candidates, setCandidates] = useState<WorkbenchDestination[]>(
-    initialSnapshot.candidates,
-  )
+  const session = useWorkspace()
+  const { workspace, change, demo } = session
+  const { visits, filters, candidates } = workspace
+  const footprints = useMemo(() => demo ? workbenchFootprints : visitEntries(visits), [demo, visits])
+  const points = useMemo(() => demo ? footprintPoints : visitPoints(visits), [demo, visits])
+  const ranked = useMemo(() => rankRecommendations(candidates, filters, footprints), [candidates, filters, footprints])
+  const summary = useMemo(() => summarizeWorkbench(footprints, candidates), [footprints, candidates])
+  const averageScore = useMemo(() =>
+    computeAverageRecommendationScore(candidates, filters, footprints), [candidates, filters, footprints])
+  const sanitizedExport = useMemo(() =>
+    createSanitizedExport(footprints, candidates, filters), [candidates, filters, footprints])
+  const candidateById = useMemo(() => new Map(candidates.map(candidate => [candidate.id, candidate])), [candidates])
 
-  useEffect(() => {
-    saveWorkbenchSnapshot(browserStorage(), { filters, candidates })
-  }, [candidates, filters])
+  const updateFilter = <Key extends keyof WorkbenchFilters>(key: Key, value: WorkbenchFilters[Key]) =>
+    change({ ...workspace, filters: { ...filters, [key]: value } })
 
-  const ranked = useMemo(
-    () => rankRecommendations(candidates, filters, workbenchFootprints),
-    [candidates, filters],
-  )
-  const summary = useMemo(
-    () => summarizeWorkbench(workbenchFootprints, candidates),
-    [candidates],
-  )
-  const averageScore = useMemo(
-    () => computeAverageRecommendationScore(candidates, filters, workbenchFootprints),
-    [candidates, filters],
-  )
-  const sanitizedExport = useMemo(
-    () => createSanitizedExport(workbenchFootprints, candidates, filters),
-    [candidates, filters],
-  )
-  const candidateById = useMemo(
-    () => new Map(candidates.map((candidate) => [candidate.id, candidate])),
-    [candidates],
-  )
+  const setCandidateStatus = (candidateId: string, status: DestinationStatus) =>
+    change({ ...workspace, candidates: updateCandidateStatus(candidates, candidateId, status) as WorkbenchDestination[] })
 
-  const updateFilter = <Key extends keyof WorkbenchFilters>(
-    key: Key,
-    value: WorkbenchFilters[Key],
-  ) => setFilters((current) => ({ ...current, [key]: value }))
-
-  const setCandidateStatus = (candidateId: string, status: DestinationStatus) => {
-    setCandidates((current) =>
-      updateCandidateStatus(current, candidateId, status) as WorkbenchDestination[],
-    )
-  }
-
-  const resetWorkbench = () => {
-    clearWorkbenchSnapshot(browserStorage())
-    setFilters(defaultWorkbenchFilters)
-    setCandidates(workbenchCandidates)
+  function editVisit(previous: Visit | null, next: Visit | null) {
+    if (demo && !previous && next) return session.startPersonalMap(next)
+    if (demo) throw new Error("请切换至个人档案。")
+    change({ ...workspace, visits: changeVisit(visits, previous, next) })
+    return true
   }
 
   return {
-    filters,
-    candidates,
-    ranked,
-    summary,
-    averageScore,
-    sanitizedExport,
-    candidateById,
-    updateFilter,
-    setCandidateStatus,
-    resetWorkbench,
+    session, visits, editVisit, points, filters, candidates, ranked,
+    topChoice: ranked.find(candidate => candidate.status !== "visited"),
+    summary, averageScore, sanitizedExport, candidateById,
+    updateFilter, setCandidateStatus,
+    resetWorkbench: () => change({ ...freshWorkspace(), visits }),
   }
 }
+
+export type TravelWorkbench = ReturnType<typeof useTravelWorkbench>

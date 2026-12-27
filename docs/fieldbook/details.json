@@ -1,0 +1,167 @@
+{
+  "quality-test": [
+    "Test Files  16 passed (16)",
+    "Tests  117 passed | 1 skipped (118)"
+  ],
+  "quality-test-isolation": [
+    "PASS: anonymous denial, separate accounts, no forged owner, no cross-account writes",
+    "PASS: rejected 12 invalid or non-allowlisted documents",
+    "PASS: stale writes, server-managed revision and account deletion cascade"
+  ],
+  "quality-test-accounts": [
+    "PASS: real Supabase JS + mocked HTTP + PostgreSQL. Registration, failed reads, retry, login, two accounts, two tabs, conflict recovery, logout, no automatic upload."
+  ],
+  "slow-map-node": [
+    "PASS chromium delayed DEM, retained pan and zoom, search",
+    "PASS chromium unavailable DEM, retained pan and zoom, search",
+    "PASS firefox delayed DEM, retained pan and zoom, search",
+    "PASS firefox unavailable DEM, retained pan and zoom, search",
+    "PASS webkit delayed DEM, retained pan and zoom, search",
+    "PASS webkit unavailable DEM, retained pan and zoom, search"
+  ],
+  "start-node": [
+    "PASS loopback launcher, busy port, HTTP restrictions, public files, video ranges, route, map and offline bundle"
+  ],
+  "transfer-chromium": [
+    "PASS chromium private file round-trip, preview, duplicate, size, profiles, offline privacy"
+  ],
+  "transfer-firefox": [
+    "PASS firefox private file round-trip, preview, duplicate, size, profiles, offline privacy"
+  ],
+  "transfer-webkit": [
+    "PASS webkit private file round-trip, preview, duplicate, size, profiles, offline privacy"
+  ],
+  "tour-chromium": [
+    "PASS chromium tour on demand, network fault, retry, playback, seek, reopen blob cleanup"
+  ],
+  "tour-firefox": [
+    "PASS firefox tour on demand, network fault, retry, playback, seek, reopen blob cleanup"
+  ],
+  "tour-webkit": [
+    "PASS webkit tour on demand, network fault, retry, playback, seek, reopen native MP4"
+  ],
+  "editions-chromium": [
+    "PASS chromium 1440 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS chromium 1024 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS chromium 768 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS chromium 390 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS chromium 320 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads"
+  ],
+  "editions-firefox": [
+    "PASS firefox 1440 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS firefox 1024 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS firefox 768 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS firefox 390 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS firefox 320 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads"
+  ],
+  "editions-webkit": [
+    "PASS webkit 1440 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS webkit 1024 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS webkit 768 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS webkit 390 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads",
+    "PASS webkit 320 coverage, years, filters, privacy, 5/12 days, private calendar, postcard, downloads"
+  ],
+  "offline-chromium": [
+    "PASS chromium 42 public assets, offline route, calendar, postcard, homepage, removal, reinstall"
+  ],
+  "offline-firefox": [
+    "PASS firefox 42 public assets, offline route, calendar, postcard, homepage, removal, reinstall"
+  ],
+  "offline-webkit": [
+    "PASS webkit 42 public assets, offline route, calendar, postcard, homepage, removal, reinstall"
+  ],
+  "alias-video": {
+    "url": "https://personal-workspace.travel-footprint-public.pages.dev/",
+    "results": [
+      {
+        "viewport": "1440x900",
+        "map": "926x565",
+        "firstCandidate": "山西古建 · 黑神话线",
+        "film": {
+          "duration": 20,
+          "width": 1440,
+          "height": 900
+        },
+        "frames": {
+          "colors": 251,
+          "changed": 4265,
+          "timestamp": 18,
+          "seekable": 20
+        },
+        "ai": null
+      },
+      {
+        "viewport": "390x844",
+        "map": "356x359",
+        "firstCandidate": "山西古建 · 黑神话线",
+        "film": {
+          "duration": 20,
+          "width": 1440,
+          "height": 900
+        },
+        "frames": {
+          "colors": 251,
+          "changed": 4265,
+          "timestamp": 18,
+          "seekable": 20
+        },
+        "ai": null
+      }
+    ]
+  },
+  "alias-api": [
+    "PASS: bundle, response headers, SPA fallback and GeoJSON /assets/index-Dv1atmqK.js",
+    "PASS: 405 method_not_allowed",
+    "PASS: 403 origin_not_allowed",
+    "PASS: 415 unsupported_media_type",
+    "PASS: 400 invalid_client",
+    "PASS: 503 ai_not_configured"
+  ],
+  "remote-video": {
+    "url": "https://058e361d.travel-footprint-public.pages.dev/",
+    "results": [
+      {
+        "viewport": "1440x900",
+        "map": "926x565",
+        "firstCandidate": "山西古建 · 黑神话线",
+        "film": {
+          "duration": 20,
+          "width": 1440,
+          "height": 900
+        },
+        "frames": {
+          "colors": 251,
+          "changed": 4265,
+          "timestamp": 18,
+          "seekable": 20
+        },
+        "ai": null
+      },
+      {
+        "viewport": "390x844",
+        "map": "356x359",
+        "firstCandidate": "山西古建 · 黑神话线",
+        "film": {
+          "duration": 20,
+          "width": 1440,
+          "height": 900
+        },
+        "frames": {
+          "colors": 251,
+          "changed": 4265,
+          "timestamp": 18,
+          "seekable": 20
+        },
+        "ai": null
+      }
+    ]
+  },
+  "remote-api": [
+    "PASS: bundle, response headers, SPA fallback and GeoJSON /assets/index-Dv1atmqK.js",
+    "PASS: 405 method_not_allowed",
+    "PASS: 403 origin_not_allowed",
+    "PASS: 415 unsupported_media_type",
+    "PASS: 400 invalid_client",
+    "PASS: 503 ai_not_configured"
+  ]
+}

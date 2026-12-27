@@ -4,6 +4,7 @@ import {
   createSanitizedExport,
   rankRecommendations,
   summarizeWorkbench,
+  undatedExport,
   updateCandidateStatus,
   type DestinationCandidate,
   type FootprintEntry,
@@ -73,6 +74,19 @@ const filters: WorkbenchFilters = {
 }
 
 describe("travel workbench helpers", () => {
+  it("can remove quarters, chronology and repeat counts without editing the original", () => {
+    const repeated = { ...footprints[0], visitedAt: "2010-Q1", id: "private-record-id" }
+    const original = createSanitizedExport([...footprints, repeated], candidates, filters)
+    const shared = undatedExport(original)
+    expect(shared.footprints).toEqual(undatedExport(
+      createSanitizedExport([...footprints].reverse(), candidates, filters),
+    ).footprints)
+    expect(shared.footprints).toHaveLength(2)
+    expect(JSON.stringify(shared.footprints)).not.toMatch(/visitedAt|2010|2026|private|fp-city|coordinates/)
+    expect(shared.preferences).toEqual(original.preferences)
+    expect(original.footprints[2].visitedAt).toBe("2010-Q1")
+  })
+
   it("ranks recommendations by fit and explains why the top candidate matches", () => {
     const ranked = rankRecommendations(candidates, filters, footprints)
 
@@ -129,7 +143,7 @@ describe("travel workbench helpers", () => {
       id: "fp-city-c",
       label: "City C",
       province: "Central Province",
-      visitedAt: "2026-05-14",
+      visitedAt: "2026-Q2",
       status: "visited",
       source: "manual",
     })
@@ -138,6 +152,19 @@ describe("travel workbench helpers", () => {
     expect(serialized).not.toContain("secret hotel note")
     expect(serialized).not.toContain("private street address")
     expect(serialized).not.toContain("personal@example.com")
+    expect(serialized).not.toContain("2026-05-14")
+    expect(exported.footprints[1].visitedAt).toBe("2025-Q4")
+  })
+
+  it("never serializes unknown dates or extra preference fields", () => {
+    const withExtra = { ...filters, note: "not public" }
+    const value = createSanitizedExport(
+      [{ ...footprints[0], visitedAt: "unknown" }, { ...footprints[1], visitedAt: "2024-Q1" }],
+      candidates, withExtra,
+    )
+    expect(value.preferences).toEqual(filters)
+    expect(JSON.parse(JSON.stringify(value)).footprints[0]).not.toHaveProperty("visitedAt")
+    expect(value.footprints[1].visitedAt).toBe("2024-Q1")
   })
 
   it("exports recommendation scores using the active preferences", () => {

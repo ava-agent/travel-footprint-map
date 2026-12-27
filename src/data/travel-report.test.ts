@@ -4,7 +4,6 @@ import {
   domesticCandidates,
   footprintPoints,
   globalTypes,
-  kpis,
   neighborCountries,
   regions,
 } from "./travel-report"
@@ -43,14 +42,8 @@ describe("travel report data", () => {
   })
 
   it("retains the required public sections and no empty cards", () => {
-    expect(kpis.map((kpi) => kpi.label)).toEqual([
-      "已记录足迹点",
-      "已覆盖区域组",
-      "国内候选节选",
-      "周边国家节选",
-      "全球类型池",
-      "长三角进阶玩法池",
-    ])
+    expect(deltaActivities).toHaveLength(12)
+    expect(new Set(footprintPoints.map((point) => point.name)).size).toBe(footprintPoints.length)
 
     for (const card of [...deltaActivities, ...neighborCountries]) {
       expect(card.title.trim()).not.toHaveLength(0)

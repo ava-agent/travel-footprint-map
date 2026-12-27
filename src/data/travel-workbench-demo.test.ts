@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { footprintPoints } from "@/data/travel-report"
+import { travelSources } from "@/data/travel-sources"
 import {
   defaultWorkbenchFilters,
   workbenchCandidates,
@@ -21,6 +22,18 @@ describe("travel workbench demo data", () => {
     expect(
       workbenchCandidates.every((candidate) => candidate.references.length >= 3),
     ).toBe(true)
+    for (const item of workbenchCandidates) {
+      for (const source of item.references) {
+        expect(new URL(travelSources[source]).protocol).toBe("https:")
+      }
+    }
+  })
+
+  it("uses public coverage groups for domestic routes without inventing visits", () => {
+    const ranked = rankRecommendations(workbenchCandidates, defaultWorkbenchFilters, workbenchFootprints)
+    expect(ranked[0].reasons).not.toContain("New region")
+    expect(ranked.find(({ id }) => id === "jeju-olle")?.reasons).toContain("New region")
+    expect(workbenchFootprints.every(({ visitedAt }) => !visitedAt)).toBe(true)
   })
 
   it("changes the top destination when the user switches from short trips to exploration", () => {

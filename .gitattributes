@@ -1,0 +1,10 @@
+# The offline manifest and the remote verifier hash the exact published bytes.
+index.html text eol=lf
+scripts/atlas-worker.js text eol=lf
+public/** text=auto eol=lf
+public/media/*.vtt text eol=lf whitespace=-blank-at-eof
+*.webp binary
+*.png binary
+*.mp4 binary
+*.webm binary
+*.cmd text eol=crlf

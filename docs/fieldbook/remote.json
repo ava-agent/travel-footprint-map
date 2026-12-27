@@ -1,0 +1,48 @@
+{
+  "target": "https://058e361d.travel-footprint-public.pages.dev/",
+  "indexSha256": "e7795beb1c0c6b5f59c249ecdeacd687e3d817fedfdeedce6a154a2601036af1",
+  "unchanged": true,
+  "widths": "1440,390",
+  "results": [
+    {
+      "label": "artifacts-node",
+      "ok": true,
+      "seconds": 15
+    },
+    {
+      "label": "pages-node",
+      "ok": true,
+      "seconds": 4
+    },
+    {
+      "label": "production-chromium",
+      "ok": true,
+      "seconds": 24
+    },
+    {
+      "label": "tour-chromium",
+      "ok": true,
+      "seconds": 8
+    },
+    {
+      "label": "transfer-chromium",
+      "ok": true,
+      "seconds": 13
+    },
+    {
+      "label": "library-chromium",
+      "ok": true,
+      "seconds": 39
+    },
+    {
+      "label": "editions-chromium",
+      "ok": true,
+      "seconds": 37
+    },
+    {
+      "label": "offline-chromium",
+      "ok": true,
+      "seconds": 18
+    }
+  ]
+}

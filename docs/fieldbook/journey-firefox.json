@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "mapReadyMs": 2572,
+      "routes": 6,
+      "stops": 18,
+      "coveragePixels": 8558,
+      "terrain": 78416,
+      "plain": 91992
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mapReadyMs": 1606,
+      "routes": 6,
+      "stops": 18,
+      "coveragePixels": 8558,
+      "terrain": 16937,
+      "plain": 23491
+    },
+    {
+      "width": 320,
+      "height": 700,
+      "mapReadyMs": 649,
+      "routes": 6,
+      "stops": 18,
+      "coveragePixels": 8558,
+      "terrain": 12712,
+      "plain": 18880
+    }
+  ],
+  "audits": [],
+  "errors": []
+}

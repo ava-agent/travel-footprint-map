@@ -4,6 +4,7 @@ import { workbenchCandidates, workbenchFootprints } from "@/data/travel-workbenc
 import {
   createTravelAdviceRequest,
   fetchTravelAdvice,
+  localAdvice,
   type TravelAdvice,
 } from "@/lib/travel-advice"
 import {
@@ -20,6 +21,56 @@ const filters: WorkbenchFilters = {
 }
 
 describe("travel advice request boundary", () => {
+  const summary = summarizeWorkbench(workbenchFootprints, workbenchCandidates)
+  const ranking = rankRecommendations(workbenchCandidates, filters, workbenchFootprints)
+
+  it.each(["联系我：138 1234 5678", "邮箱 a@b.co", "我在 116.4074,39.9042", "−31.23，121.47", "中山路12号", "经度：120.321",
+    "从 116,39 出发", "３１，１２１"])(
+    "blocks sensitive free text before the network: %s", (question) => {
+      expect(() => createTravelAdviceRequest(filters, summary, ranking, workbenchCandidates, question))
+        .toThrow("请删除后重试")
+    },
+  )
+
+  it("allows ordinary budgets and time constraints", () => {
+    const question = "4 天 3 晚，8 月出发，预算 3,000 元，不自驾"
+    expect(createTravelAdviceRequest(filters, summary, ranking, workbenchCandidates, question).question).toBe(question)
+  })
+
+  it("does not ask for advice on a completed trip", () => {
+    const completed = ranking.map((entry) => ({ ...entry, status: "visited" as const }))
+    expect(() => createTravelAdviceRequest(filters, summary, completed, workbenchCandidates, ""))
+      .toThrow("暂无未去候选")
+  })
+
+  it("provides distinct local plans for every destination without entering free text", () => {
+    const outlines = new Set<string>()
+    for (const entry of ranking) {
+      const result = localAdvice(createTravelAdviceRequest(filters, summary, [entry], workbenchCandidates, ""))
+      expect(result.meta.local).toBe(true)
+      expect(result.advice.title).toBe(entry.label)
+      expect(result.advice.whyNow.join("")).not.toMatch(/Weekend-ready|Good value|Easy to reach/)
+      outlines.add(result.advice.routeOutline.join(""))
+    }
+    expect(outlines.size).toBe(6)
+  })
+
+  it("reports invalid timestamps and incomplete upstream streams as recoverable errors", async () => {
+    const request = createTravelAdviceRequest(filters, summary, ranking, workbenchCandidates, "")
+    const originalFetch = globalThis.fetch
+    try {
+      const result = localAdvice(request)
+      globalThis.fetch = async () => Response.json({ ok: true, ...result, meta: { ...result.meta, generatedAt: "invalid" } })
+      await expect(fetchTravelAdvice(request)).rejects.toThrow("简报内容不完整")
+      globalThis.fetch = async () => new Response("event: progress\ndata: {}\n\n", {
+        headers: { "Content-Type": "text/event-stream" },
+      })
+      await expect(fetchTravelAdvice(request)).rejects.toThrow("未完整结束")
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
   it("only sends the top candidate and aggregate footprint counts", () => {
     const ranked = rankRecommendations(workbenchCandidates, filters, workbenchFootprints)
     const summary = summarizeWorkbench(workbenchFootprints, workbenchCandidates)

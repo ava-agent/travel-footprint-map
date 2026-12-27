@@ -4,6 +4,7 @@ import type { WorkbenchDestination } from "@/data/travel-workbench-demo"
 import {
   createTravelAdviceRequest,
   fetchTravelAdvice,
+  localAdvice,
   type TravelAdviceProgressStage,
   type TravelAdviceResult,
 } from "@/lib/travel-advice"
@@ -13,7 +14,7 @@ import type {
 } from "@/lib/travel-workbench"
 
 type AdviceStatus = "idle" | "loading" | "success" | "error"
-type AdviceStage = "connecting" | TravelAdviceProgressStage | "finalizing"
+type AdviceStage = "connecting" | TravelAdviceProgressStage
 
 interface WorkbenchSummary {
   visitedCities: number
@@ -32,7 +33,6 @@ const progressLabels: Record<AdviceStage, string> = {
   connecting: "正在连接 Ark Agent Plan",
   connected: "已连接，正在提交脱敏上下文",
   generating: "模型正在生成路线与取舍",
-  finalizing: "正在校验结构化简报",
 }
 
 export function useTravelAdvice({
@@ -53,15 +53,27 @@ export function useTravelAdvice({
   const contextKey = useMemo(
     () => JSON.stringify({
       filters,
-      candidate: ranked[0]
-        ? { id: ranked[0].id, totalScore: ranked[0].totalScore, status: ranked[0].status }
+      summary: [summary.visitedCities, summary.visitedRegions, summary.wantedDestinations],
+      question: question.trim(),
+      candidate: ranked[0] && ranked[0].status !== "visited"
+        ? { id: ranked[0].id, totalScore: ranked[0].totalScore, status: ranked[0].status, reasons: ranked[0].reasons }
         : null,
     }),
-    [filters, ranked],
+    [filters, ranked, question, summary],
   )
   const isStale = Boolean(result && generatedContextKey !== contextKey)
 
-  useEffect(() => () => activeRequest.current?.abort(), [])
+  const cancel = () => {
+    activeRequest.current?.abort()
+    activeRequest.current = null
+    setStatus("idle")
+    setError("")
+  }
+
+  useEffect(() => {
+    cancel()
+    return () => activeRequest.current?.abort()
+  }, [contextKey])
 
   useEffect(() => {
     if (status !== "loading") {
@@ -77,11 +89,13 @@ export function useTravelAdvice({
     return () => window.clearInterval(timer)
   }, [status])
 
-  useEffect(() => {
-    if (status === "loading" && stage === "generating" && elapsedSeconds >= 35) {
-      setStage("finalizing")
-    }
-  }, [elapsedSeconds, stage, status])
+  const generateLocal = () => {
+    cancel()
+    const request = createTravelAdviceRequest(filters, summary, ranked, candidates, "")
+    setResult(localAdvice(request))
+    setGeneratedContextKey(contextKey)
+    setStatus("success")
+  }
 
   const generate = async () => {
     activeRequest.current?.abort()
@@ -90,6 +104,13 @@ export function useTravelAdvice({
     setStatus("loading")
     setStage("connecting")
     setError("")
+    const timeout = window.setTimeout(() => {
+      if (activeRequest.current !== controller) return
+      controller.abort()
+      activeRequest.current = null
+      setError("等待超时，可重新生成或使用本地方案。")
+      setStatus("error")
+    }, 135_000)
 
     try {
       const request = createTravelAdviceRequest(
@@ -102,18 +123,20 @@ export function useTravelAdvice({
       const nextResult = await fetchTravelAdvice(
         request,
         controller.signal,
-        (nextStage) => setStage(nextStage),
+        (nextStage) => { if (!controller.signal.aborted) setStage(nextStage) },
       )
+      if (controller.signal.aborted || activeRequest.current !== controller) return
       setResult(nextResult)
       setGeneratedContextKey(contextKey)
       setStatus("success")
     } catch (caught) {
-      if (caught instanceof Error && caught.name === "AbortError") return
-      setError(caught instanceof Error
+      if (controller.signal.aborted || activeRequest.current !== controller) return
+      setError(caught instanceof Error && !(caught instanceof TypeError || caught instanceof SyntaxError)
         ? caught.message
-        : "AI 简报暂时不可用，请稍后重试。")
+        : "AI 服务连接失败，可重新生成或使用本地方案。")
       setStatus("error")
     } finally {
+      window.clearTimeout(timeout)
       if (activeRequest.current === controller) activeRequest.current = null
     }
   }
@@ -139,6 +162,8 @@ export function useTravelAdvice({
     progressMessage: progressLabels[stage],
     isStale,
     generate,
+    generateLocal,
+    cancel,
     reset,
   }
 }

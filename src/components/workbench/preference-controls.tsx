@@ -59,7 +59,6 @@ export default function PreferenceControls({
         <SlidersHorizontal size={18} aria-hidden="true" />
         <div>
           <h3 id="preference-title">排序偏好</h3>
-          <p>数值变化会立即影响推荐分。</p>
         </div>
       </div>
       <div className="workbench-range-grid">
@@ -70,13 +69,13 @@ export default function PreferenceControls({
           onChange={(value) => onChange("freshness", value)}
         />
         <RangeControl
-          label="预算收紧程度"
+          label="省钱优先"
           hint="越高越看重路线性价比"
           value={filters.budgetPressure}
           onChange={(value) => onChange("budgetPressure", value)}
         />
         <RangeControl
-          label="可接受交通摩擦"
+          label="对转车绕路的接受度"
           hint="越低越偏向容易抵达的目的地"
           value={filters.transportDifficulty}
           onChange={(value) => onChange("transportDifficulty", value)}
