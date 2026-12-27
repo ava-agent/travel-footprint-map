@@ -4,7 +4,7 @@
 
 **直接使用**：[旅行足迹 · 图册版](https://personal-workspace.travel-footprint-public.pages.dev/) · [固定版本](https://058e361d.travel-footprint-public.pages.dev/) · [山西古建](https://personal-workspace.travel-footprint-public.pages.dev/?route=shanxi-architecture) · [济州岛](https://personal-workspace.travel-footprint-public.pages.dev/?route=jeju-olle)。Cloudflare 独立预览分支 `personal-workspace`，不覆盖原生产站。
 
-**拿到压缩包**：完整解压，Windows 装有 Node.js 22 时双击 [Start-Atlas.cmd](Start-Atlas.cmd)；其他系统在解压目录运行 `node scripts/open-atlas.mjs`。打开 [本地成品](http://127.0.0.1:8798/)，无需安装 npm 依赖、云密钥或外网。不要双击 dist/index.html。关闭服务按 Ctrl+C。端口冲突时在 PowerShell 设置 `$env:ATLAS_PORT='8808'` 后运行启动脚本。换端口、换预览域名也会切换浏览器存储空间。
+**拿到压缩包**：优先使用 `Travel-Footprint-Portable-x64.zip`（Windows x64），完整解压，双击 `Start-Atlas.cmd`，无需安装 Node.js。轻量包或源码包需要 Node.js 22，可运行 `node scripts/open-atlas.mjs`。打开 [本地成品](http://127.0.0.1:8798/)，无需 npm 依赖、云密钥或外网。不要双击 dist/index.html。关闭服务按 Ctrl+C。端口冲突时在 PowerShell 设置 `$env:ATLAS_PORT='8808'` 后运行启动脚本。换端口、换预览域名也会切换浏览器存储空间。
 
 ### 先体验这五件事
 
@@ -12,7 +12,6 @@
 2. **规划**：在下一站比较路线，按假期和状态筛选。从站点总览进入按天规划，选天数、看分日安排。可下载日历、清单和明信片。六条精选路线有 17 种时长、119 行逐日安排（含复用），地图虚线仅代表顺序。
 3. **周末**：目的地探索可在列表与地图间切换。地形上的数字指聚合条目而不是街道或具体入口。长三角有晚间、半日、一日以上与雨天备选。80 个条目可收藏，分项有交集，不能当成 80 个不同城市。收藏 TXT 不等于个人足迹的可恢复备份。
 4. **出发前**：在“数据与隐私”下载离线包，显示“本机已就绪”后断网重开同一地址。清单含 42 项公开文件，离线不提供外链、视频、在线建议和云同步。移除只清本项目离线包，不删个人档案。
-
 5. **换设备**：个人档案进入「切换档案 → 备份与恢复」，下载私用备份，在目标设备预览并恢复为新档案。私用备份不含账号、原档案名和 GPS；未加密，不要公开发送。
 
 ### 资料与维护

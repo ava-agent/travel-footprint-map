@@ -1,6 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignoreBinaries": ["pwsh"],
   "entry": [
+    "scripts/start-portable.mjs",
     "functions/api/travel-advice.ts",
     "ark-relay/api/travel-advice.ts"
   ],

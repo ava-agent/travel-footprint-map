@@ -8,3 +8,10 @@ public/media/*.vtt text eol=lf whitespace=-blank-at-eof
 *.mp4 binary
 *.webm binary
 *.cmd text eol=crlf
+
+# Keep portable templates identical to those tested on the release machine.
+scripts/open-atlas.mjs text eol=lf
+scripts/start-portable.mjs text eol=lf
+scripts/portable/** text eol=lf
+MEDIA-CREDITS.md text eol=lf
+THIRD-PARTY-NOTICES.txt text eol=lf

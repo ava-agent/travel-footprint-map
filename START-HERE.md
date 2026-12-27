@@ -4,6 +4,8 @@
 
 ## 运行成品
 
+下列步骤适合轻量包和含构建的源码包。Windows x64 免安装包解压后直接双击 `Start-Atlas.cmd`，运行时已包含在内，详见随包的 `START-HERE.txt`。
+
 1. 将整个压缩包解压到同一个文件夹。需要 [Node.js 22](https://nodejs.org/) 或兼容更新版本，不需要安装 npm 依赖。
 2. Windows 双击 [Start-Atlas.cmd](Start-Atlas.cmd)。也可以在解压目录运行 `node scripts/open-atlas.mjs`。
 3. 打开 [本机旅行足迹](http://127.0.0.1:8798/)。如果提示端口被占用，请先检查这个地址是否已运行旅行足迹。本机服务只监听回环地址。不要直接打开 dist/index.html。

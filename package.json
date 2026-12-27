@@ -11,6 +11,8 @@
     "deploy": "npm run build && npx wrangler pages deploy ./dist --project-name travel-footprint-public --branch main --commit-dirty=true --env-file .env.cloudflare",
     "preview": "vite preview",
     "start": "node scripts/open-atlas.mjs",
+    "package:windows": "pwsh -NoProfile -File scripts/package-portable.ps1",
+    "verify:windows": "pwsh -NoProfile -File scripts/verify-portable.ps1",
     "test": "vitest run",
     "test:isolation": "node scripts/verify-isolation.mjs",
     "test:accounts": "node scripts/verify-accounts.mjs",

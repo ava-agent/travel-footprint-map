@@ -8,7 +8,9 @@
 
 [图册使用手册](FIELDBOOK.md) · [20 秒静音实录](https://058e361d.travel-footprint-public.pages.dev/media/fieldbook-tour.mp4) · [浏览器证据](JOURNEY-ACCEPTANCE.md) · [项目交接](HANDOFF.md)
 
-**成品包**：解压后 Windows 双击 [Start-Atlas.cmd](Start-Atlas.cmd)，或运行 `node scripts/open-atlas.mjs` 访问 [本地版](http://127.0.0.1:8798/)。有 Node.js 22 和随包的 `dist` 即可，无需额外依赖。纯源码检出则先运行 `npm ci`、`npm run build`。详见[启动说明](START-HERE.md)、[影像署名](MEDIA-CREDITS.md)和[第三方许可](THIRD-PARTY-NOTICES.txt)。
+**Windows x64 免安装包**：完整解压 `Travel-Footprint-Portable-x64.zip` 后双击 `Start-Atlas.cmd`。不必安装 Node.js 或 npm。附[使用说明](scripts/portable/START-HERE.txt)。下方给出本地制作步骤，Git 仓库不保存二进制运行时。
+
+**轻量包与源码**：已安装 Node.js 22 时双击 [Start-Atlas.cmd](Start-Atlas.cmd)，或运行 `node scripts/open-atlas.mjs` 访问 [本地版](http://127.0.0.1:8798/)。纯源码检出先运行 `npm ci`、`npm run build`。详见[启动说明](START-HERE.md)、[影像署名](MEDIA-CREDITS.md)和[第三方许可](THIRD-PARTY-NOTICES.txt)。
 
 ## 产品能力
 
@@ -64,6 +66,19 @@ npm run verify:fieldbook -- artifacts pages production --url=https://058e361d.tr
 ```
 
 验收时保持文件和构建不变。远端文件比对要求本地 `dist` 与该次部署完全相同，不适用于已有代码变动的开发构建。`pages` 仅对 Pages 环境运行，不调用在线模型。
+
+## 制作免安装包
+
+使用 Windows x64、PowerShell 7 和 Node.js 22。先完成 `npm ci`、`npm run build` 和 `npx playwright install chromium`，然后执行：
+
+```powershell
+npm run package:windows
+npm run verify:windows
+```
+
+[打包脚本](scripts/package-portable.ps1) 只取白名单内的静态资源、启动脚本和说明，以及 [Node.js v22.24.0](https://nodejs.org/en/blog/release/v22.24.0) 的 Windows x64 原版运行程序和许可。默认从官网获取 ZIP；有官方原件时可传 `npm run package:windows -- -RuntimeArchive C:\Downloads\node-v22.24.0-win-x64.zip`。脚本核验归档与程序摘要、签名和最终包内的每个文件，输出 `output/portable-x64/Travel-Footprint-Portable-x64.zip`。同名 ZIP 已存在时先自行移走，脚本不覆盖。
+
+[便携验收](scripts/verify-portable.ps1) 在带中文和空格的路径里解压，移除系统 Node 的命令搜索路径，仅使用随包运行时，核对端口、资源、播放、离线和档案迁移。测试关闭自动弹出浏览器，调用 Playwright 进行页面验证。不同打包时间的 ZIP 文件摘要可能不同，以解压后的文件为准。`output` 内的包、运行时缓存和验证副本不会进入 Git 或 Pages。
 
 ## 部署
 
